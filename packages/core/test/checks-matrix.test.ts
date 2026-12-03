@@ -26,7 +26,7 @@ import {
   parseMessage,
   type CheckFinding,
 } from '../src/index.js';
-import { cleanSegment, fieldsOf, goodValue, isRequired } from './check-messages.js';
+import { cleanSegment, fieldsOf, goodFieldValue, isRequired } from './check-messages.js';
 
 function run(version: string, segment: string, set: Record<number, string | null>): CheckFinding[] {
   const lines = segment === 'MSH' ? [cleanSegment('MSH', version, set)] : [cleanSegment('MSH', version), cleanSegment(segment, version, set)];
@@ -64,7 +64,7 @@ describe.runIf(HAS_FIELD_HISTORY)('one finding per field and rule, in every vers
         fieldsOf(segment, version).forEach((fv, i) => {
           const field = i + 1;
           if (skip(segment, field)) return;
-          const value = goodValue(fv.dataType);
+          const value = goodFieldValue(fv);
           if (!fv.exists) {
             expectOne(run(version, segment, { [field]: value }), 'F1', field, ['V3']);
             return;

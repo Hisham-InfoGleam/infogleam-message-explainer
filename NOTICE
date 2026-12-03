@@ -40,8 +40,21 @@ It is licensed under the SIL Open Font License, Version 1.1. A copy of the
 license is in apps/web/public/licenses/OFL-Noto-Sans-Arabic.txt and is
 published with the page at licenses/OFL-Noto-Sans-Arabic.txt.
 
-HL7 code values used in the explanations come from HL7 Terminology (THO),
-which HL7 International makes available under Creative Commons Zero (CC0).
+The files packages/core/src/dictionary/hl7-terminology-codes.json and
+packages/core/src/dictionary/hl7-terminology.json hold the codes of HL7
+tables and their English displays from HL7 Terminology (THO), version
+7.5.0 (https://terminology.hl7.org/7.5.0/package.tgz). The script
+packages/core/scripts/build-terminology.mjs made them. Only the code and
+the display of each code were used. The displays are as THO gives them;
+only extra spaces and line breaks, and a short note about the status of
+the code at the end of five displays, were removed. The web page shows them
+in the full code lists. HL7 code values used in the explanations also
+come from HL7 Terminology.
+
+This material derives from the HL7 Terminology (THO). THO is copyright
+©1989+ Health Level Seven International and is made available under the
+CC0 designation. For more licensing information see:
+https://terminology.hl7.org/license.html
 
 The explanations of segments and fields are original text written for this
 project. They are not copied from the HL7 standard.

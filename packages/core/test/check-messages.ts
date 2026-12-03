@@ -8,7 +8,7 @@
 // The field facts come from getFieldDoc(): the facts of the version when
 // the tool has them, and otherwise the v2.9 facts of the field list.
 
-import { getFieldDoc, type FieldDoc } from '../src/index.js';
+import { getFieldDoc, getTableDoc, hintCodes, type FieldDoc } from '../src/index.js';
 
 /** A value that fits each checked data type. Other types get "X". */
 const GOOD_VALUE: Record<string, string> = {
@@ -22,6 +22,21 @@ const GOOD_VALUE: Record<string, string> = {
 
 export function goodValue(dataType: string): string {
   return GOOD_VALUE[dataType] ?? 'X';
+}
+
+/**
+ * A value for a field that gives no code note (C2): a code of its table
+ * when the tool knows every code of the table (for example D for MSH-11,
+ * table 0103), and otherwise goodValue() of its data type.
+ */
+export function goodFieldValue(doc: FieldDoc): string {
+  if (doc.table !== undefined) {
+    const known = hintCodes(doc.table);
+    if (known) return [...known][0]!;
+    const table = getTableDoc(doc.table);
+    if (table?.type === 'HL7' && table.complete && table.values?.[0]) return table.values[0].code;
+  }
+  return goodValue(doc.dataType);
 }
 
 /** Field docs of a segment in a version, by field number (index 0 is field 1). */
@@ -54,7 +69,7 @@ export function cleanSegment(segment: string, version: string, set: Record<numbe
   const last = Math.max(fields.length, ...Object.keys(set).map(Number));
   for (let field = 1; field <= last; field++) {
     const doc = fields[field - 1];
-    let value = doc && isRequired(doc) ? goodValue(doc.dataType) : '';
+    let value = doc && isRequired(doc) ? goodFieldValue(doc) : '';
     if (segment === 'MSH' && field === 12) value = version;
     if (segment === 'MSH' && field === 9) value = 'ADT^A01';
     if (Object.hasOwn(set, field)) value = set[field] ?? '';

@@ -104,7 +104,7 @@ test.describe('samples', () => {
     const values = (n: number) => pick.locator(`optgroup:nth-of-type(${n}) option`).evaluateAll((o) => o.map((x) => (x as HTMLOptionElement).value));
     expect(await values(1)).toEqual(['lesson1-adt-a01']);
     expect(await values(2)).toEqual(['v22-adt-a01', 'v23-adt-a01', 'adt-a01', 'v28-adt-a08', 'v29-adt-a04']);
-    expect(await values(3)).toEqual(['v24-orm-o01', 'oru-r01', 'v251-oru-r01', 'v27-oru-r01']);
+    expect(await values(3)).toEqual(['v24-orm-o01', 'oru-r01', 'v251-oru-r01', 'v27-oru-r01', 'v29-oml-o21', 'v29-ack-o21']);
     await expect(pick.locator('option[value="lesson1-adt-a01"]')).toHaveText('Lesson 1: patient admission (ADT^A01)');
     // One place for samples: no sample buttons.
     await expect(page.getByRole('button', { name: /sample/i })).toHaveCount(0);

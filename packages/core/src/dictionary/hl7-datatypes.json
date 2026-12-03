@@ -983,6 +983,87 @@
         }
       ]
     },
+    "RPT": {
+      "components": [
+        {
+          "id": "RPT.1",
+          "name": "Repeat Pattern Code",
+          "dataType": "CWE",
+          "min": 1,
+          "max": 1
+        },
+        {
+          "id": "RPT.2",
+          "name": "Calendar Alignment",
+          "dataType": "ID",
+          "min": 0,
+          "max": 1
+        },
+        {
+          "id": "RPT.3",
+          "name": "Phase Range Begin Value",
+          "dataType": "NM",
+          "min": 0,
+          "max": 1
+        },
+        {
+          "id": "RPT.4",
+          "name": "Phase Range End Value",
+          "dataType": "NM",
+          "min": 0,
+          "max": 1
+        },
+        {
+          "id": "RPT.5",
+          "name": "Period Quantity",
+          "dataType": "NM",
+          "min": 0,
+          "max": 1
+        },
+        {
+          "id": "RPT.6",
+          "name": "Period Units",
+          "dataType": "CWE",
+          "min": 0,
+          "max": 1
+        },
+        {
+          "id": "RPT.7",
+          "name": "Institution Specified Time",
+          "dataType": "ID",
+          "min": 0,
+          "max": 1
+        },
+        {
+          "id": "RPT.8",
+          "name": "Event",
+          "dataType": "ID",
+          "min": 0,
+          "max": 1
+        },
+        {
+          "id": "RPT.9",
+          "name": "Event Offset Quantity",
+          "dataType": "NM",
+          "min": 0,
+          "max": 1
+        },
+        {
+          "id": "RPT.10",
+          "name": "Event Offset Units",
+          "dataType": "CWE",
+          "min": 0,
+          "max": 1
+        },
+        {
+          "id": "RPT.11",
+          "name": "General Timing Specification",
+          "dataType": "GTS",
+          "min": 0,
+          "max": 1
+        }
+      ]
+    },
     "SAD": {
       "components": [
         {

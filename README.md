@@ -48,20 +48,26 @@ Working now:
   HL7 v2.9: a small "Reference: HL7 v2.9" label says so, a "v2.9" mark
   sits beside each data type, and one line under the message view says it
   again when an older version is used
-- Explain 10 common segments (`MSH`, `EVN`, `PID`, `PV1`, `NK1`, `ORC`, `OBR`,
-  `OBX`, `AL1`, `DG1`) and their fields, in English and Arabic: field name,
-  meaning, version notes, advice from real projects, examples, data type and
-  common table codes
+- Explain 14 common segments (`MSH`, `EVN`, `PID`, `PV1`, `NK1`, `ORC`, `OBR`,
+  `OBX`, `AL1`, `DG1`, `MSA`, `NTE`, `SPM`, `TQ1`) and their fields, in
+  English and Arabic: field name, meaning, version notes, advice from real
+  projects, examples, data type and common table codes
 - Code tables of components: click a component, for example `MSH-9.2` or
   `PID-3.5`, to see the common codes of its own HL7 table, with the code of
   the message marked. A component without a table shows no list
 - Each code list says what kind of table it is in HL7 v2.9: an HL7 table,
   a user-defined table (the codes HL7 suggests; each site may use its own)
   or a table defined outside HL7, such as the ISO 3166 country codes
+- Full code lists from HL7 Terminology (the current code lists of HL7):
+  "Show all 384 codes" shows every code of the table with its meaning
+  (in English), the code of the message marked, and a filter box for long
+  lists. The lists are a second file of the page, loaded from the same
+  site only when you open one
 - Calm hints about codes: a country code with two letters (HL7 v2.9 uses
-  three letters, for example USA), and a code that is not in a small HL7
-  table whose codes the tool all knows. The message checks list them as
-  notes
+  three letters, for example USA), and a code that is not in an HL7 table
+  whose codes the tool all knows (most HL7 tables). No such hint when part
+  3 of a coded value names another coding system. The message checks list
+  them as notes
 - Fields that HL7 v2.9 withdrew say "withdrawn in v2.9" instead of the
   "v2.9" mark
 - Warn when a field or a table code is newer than the chosen version, and
@@ -87,8 +93,9 @@ Working now:
 - Made-up sample messages for HL7 v2.2 to v2.9, in a list under the
   Explain button. The list starts with the lesson samples ("Lesson 1:
   patient admission"). Choosing one explains it right away. The tool asks
-  before a sample replaces your own message. The v2.9 sample has two
-  mistakes on purpose, to show the field checks
+  before a sample replaces your own message. The v2.9 patient registration
+  sample has two mistakes on purpose, to show the field checks. A v2.9 lab
+  order with `TQ1`, `NTE` and `SPM` comes with its acknowledgment (`MSA`)
 
 Planned:
 
@@ -104,7 +111,8 @@ fields have a version note that says how.
 
 The tool runs fully in your browser. The messages you paste are not sent or
 stored. The page uses a Content Security Policy that blocks it from sending
-data. It loads nothing from other sites: no fonts, no analytics.
+data. It loads nothing from other sites: no fonts, no analytics. The full
+code lists are a second file of the page, from the same site.
 See [docs/legal/privacy.md](docs/legal/privacy.md).
 
 ## How this was built
@@ -140,6 +148,7 @@ How to use the tool: [docs/usage.md](docs/usage.md).
 | `packages/core` (HL7 logic) | [MPL-2.0](packages/core/LICENSE) |
 | `packages/core/src/dictionary/hl7-fields.json` (field names, data types, repeat rules) | Apache License 2.0, © HL7 International, see [NOTICE](NOTICE) |
 | `packages/core/src/dictionary/hl7-datatypes.json` (component names, data types, repeat rules) | Apache License 2.0, © HL7 International, see [NOTICE](NOTICE) |
+| `packages/core/src/dictionary/hl7-terminology-codes.json` and `hl7-terminology.json` (codes of HL7 tables, English displays) | CC0 1.0, from HL7 Terminology (THO) 7.5.0, © 1989+ HL7 International, see [NOTICE](NOTICE) and https://terminology.hl7.org/license.html |
 | `apps/web` (web page) | [AGPL-3.0-only](apps/web/LICENSE) with an additional term under section 7(b), see [apps/web/ADDITIONAL-TERMS.md](apps/web/ADDITIONAL-TERMS.md) |
 | `samples` (made-up data) | MPL-2.0 |
 | Noto Sans Arabic font (in the web page) | SIL Open Font License 1.1, © 2022 The Noto Project Authors, see [NOTICE](NOTICE) |

@@ -1,0 +1,250 @@
+{
+  "segment": "TQ1",
+  "title": {
+    "en": "Timing/Quantity",
+    "ar": "التوقيت والكمية"
+  },
+  "summary": {
+    "en": "When and how often an ordered service should happen: start, end, repeat pattern, priority and quantity.",
+    "ar": "متى وكم مرة يجب أن تُقدَّم الخدمة المطلوبة: البداية والنهاية ونمط التكرار والأولوية والكمية."
+  },
+  "details": {
+    "en": "TQ1 belongs to an order. In OML^O21 lab orders it comes after ORC, and in ORU^R01 results after OBR. It repeats when the timing changes over time, for example now and then every 4 hours. TQ1-12 then says whether the next TQ1 follows this one or runs at the same time.",
+    "ar": "يتبع المقطع TQ1 طلبًا. ففي رسائل طلبات المختبر OML^O21 يأتي بعد ORC، وفي رسائل النتائج ORU^R01 يأتي بعد OBR. ويتكرر عندما يتغير التوقيت مع الوقت، مثل: الآن، ثم كل 4 ساعات. وعندها يحدد TQ1-12 هل يأتي TQ1 التالي بعد هذا أم يعمل معه في الوقت نفسه."
+  },
+  "keyFields": [
+    "TQ1-2",
+    "TQ1-3",
+    "TQ1-7",
+    "TQ1-8",
+    "TQ1-9"
+  ],
+  "fields": {
+    "TQ1-1": {
+      "nameAr": "الرقم التسلسلي - TQ1",
+      "usage": "common",
+      "summary": {
+        "en": "The number of this timing: 1 for the first TQ1, 2 for the second, and so on.",
+        "ar": "رقم هذا التوقيت: 1 لأول TQ1، و2 للثاني، وهكذا."
+      },
+      "details": {
+        "en": "SI (sequence ID) data type: a whole number of 0 or more. Each further timing of the same order gets the next number.",
+        "ar": "نوع البيانات SI (معرّف التسلسل): عدد صحيح يساوي 0 أو أكثر. وكل توقيت إضافي للطلب نفسه يأخذ الرقم التالي."
+      },
+      "example": "1"
+    },
+    "TQ1-2": {
+      "nameAr": "الكمية",
+      "usage": "sometimes",
+      "summary": {
+        "en": "How much of the service to give each time, for example 2 blood cultures. The default is 1.",
+        "ar": "مقدار الخدمة في كل مرة، مثل مزرعتَي دم. والقيمة الافتراضية 1."
+      },
+      "details": {
+        "en": "CQ data type: quantity ^ units. For several identical services, HL7 recommends separate orders, each with its own placer and filler numbers.",
+        "ar": "نوع البيانات CQ: الكمية ^ الوحدة. وللخدمات المتطابقة المتعددة يوصي HL7 بطلبات منفصلة، لكل منها رقم خاص لدى الجهة الطالبة ورقم لدى الجهة المنفِّذة."
+      },
+      "example": "1"
+    },
+    "TQ1-3": {
+      "nameAr": "نمط التكرار",
+      "usage": "common",
+      "summary": {
+        "en": "How often the service repeats, as a code such as BID (twice a day) or Q4H (every 4 hours).",
+        "ar": "عدد مرات تكرار الخدمة، على شكل رمز مثل BID (مرتين في اليوم) أو Q4H (كل 4 ساعات)."
+      },
+      "details": {
+        "en": "RPT data type. Component 1 holds the repeat code from user-defined table 0335; the other components can define the pattern. The field can repeat to build a more complex pattern.",
+        "ar": "نوع البيانات RPT. يحمل المكوّن 1 رمز التكرار من الجدول 0335 الذي يحدده المستخدم، ويمكن أن تحدد المكوّنات الأخرى النمط. ويمكن أن يتكرر الحقل لبناء نمط أكثر تعقيدًا."
+      },
+      "tip": {
+        "en": "Repeat codes are often local. Agree on the list with the other side, because the same code can mean other times in another hospital.",
+        "ar": "رموز التكرار محلية في الغالب. فاتفق على قائمتها مع الطرف الآخر، لأن الرمز نفسه قد يعني أوقاتًا أخرى في مستشفى آخر."
+      },
+      "example": "Q4H^Every 4 hours^HL70335"
+    },
+    "TQ1-4": {
+      "nameAr": "الأوقات المحددة",
+      "usage": "rare",
+      "summary": {
+        "en": "The exact times of day for the repeat pattern in TQ1-3, for example 0800 and 2000.",
+        "ar": "الأوقات المحددة من اليوم لنمط التكرار في TQ1-3، مثل 0800 و2000."
+      },
+      "details": {
+        "en": "TM (time) data type, and it can repeat. It is only used together with a repeat pattern in TQ1-3.",
+        "ar": "نوع البيانات TM (الوقت)، ويمكن أن يتكرر. ولا يُستخدم إلا مع نمط تكرار في TQ1-3."
+      },
+      "example": "0800~2000"
+    },
+    "TQ1-5": {
+      "nameAr": "الفاصل الزمني ووحدته",
+      "usage": "rare",
+      "summary": {
+        "en": "The interval between two services, as a number and a unit of time. It overrides the times in TQ1-4.",
+        "ar": "الفاصل الزمني بين خدمتين، على شكل رقم ووحدة زمن. ويتقدم على الأوقات في TQ1-4."
+      },
+      "example": "60^min"
+    },
+    "TQ1-6": {
+      "nameAr": "مدة الخدمة",
+      "usage": "rare",
+      "summary": {
+        "en": "How long the whole service goes on, for example 3 days.",
+        "ar": "المدة الكاملة للخدمة، مثل 3 أيام."
+      },
+      "example": "3^d"
+    },
+    "TQ1-7": {
+      "nameAr": "تاريخ ووقت البدء",
+      "usage": "common",
+      "summary": {
+        "en": "The earliest date and time to start the service.",
+        "ar": "أبكر تاريخ ووقت لبدء الخدمة."
+      },
+      "details": {
+        "en": "When it is empty, other fields give the start, for example a stat priority. The filler may fill it after it gets the order.",
+        "ar": "إذا كان فارغًا تحدد حقول أخرى وقت البدء، مثل الأولوية الفورية (stat). وقد تملؤه الجهة المنفِّذة بعد أن يصلها الطلب."
+      },
+      "example": "20261203093000"
+    },
+    "TQ1-8": {
+      "nameAr": "تاريخ ووقت الانتهاء",
+      "usage": "common",
+      "summary": {
+        "en": "The latest date and time for the service. If it was not done by then, it should not be done.",
+        "ar": "آخر تاريخ ووقت للخدمة. وإذا لم تُنفَّذ قبله فلا ينبغي تنفيذها."
+      },
+      "details": {
+        "en": "The service stops at the earlier of this time and the end of the service duration (TQ1-6).",
+        "ar": "تتوقف الخدمة عند الأبكر من هذا الوقت ونهاية مدة الخدمة (TQ1-6)."
+      },
+      "example": "20261203133000"
+    },
+    "TQ1-9": {
+      "nameAr": "الأولوية",
+      "usage": "common",
+      "summary": {
+        "en": "How urgent the request is, for example S (stat), A (as soon as possible) or R (routine).",
+        "ar": "مدى استعجال الطلب، مثل S (فوري)، أو A (في أسرع وقت ممكن)، أو R (روتيني)."
+      },
+      "details": {
+        "en": "When it is empty, the priority is R (routine). Table 0485 is user-defined: HL7 suggests the codes listed here, and sites may add their own.",
+        "ar": "إذا كان فارغًا فالأولوية R (روتيني). وجدول الرموز 0485 يحدده المستخدم: يقترح HL7 الرموز المذكورة هنا، ويمكن لكل موقع إضافة رموزه."
+      },
+      "example": "R^Routine^HL70485",
+      "table": "0485",
+      "values": [
+        {
+          "code": "S",
+          "en": "Stat (highest priority)",
+          "ar": "فوري (أعلى أولوية)"
+        },
+        {
+          "code": "A",
+          "en": "As soon as possible",
+          "ar": "في أسرع وقت ممكن"
+        },
+        {
+          "code": "R",
+          "en": "Routine (the default)",
+          "ar": "روتيني (القيمة الافتراضية)"
+        },
+        {
+          "code": "P",
+          "en": "Before surgery (preop)",
+          "ar": "قبل العملية الجراحية"
+        },
+        {
+          "code": "C",
+          "en": "Callback",
+          "ar": "معاودة الاتصال (Callback)"
+        },
+        {
+          "code": "T",
+          "en": "Timing critical: as close to the requested time as possible",
+          "ar": "التوقيت حرج: أقرب ما يمكن إلى الوقت المطلوب"
+        },
+        {
+          "code": "PRN",
+          "en": "As needed",
+          "ar": "عند الحاجة"
+        }
+      ]
+    },
+    "TQ1-10": {
+      "nameAr": "نص الشرط",
+      "usage": "rare",
+      "summary": {
+        "en": "Free text with the condition for giving the service, for example as needed for pain.",
+        "ar": "نص حر بشرط تقديم الخدمة، مثل: عند الحاجة لتسكين الألم."
+      },
+      "details": {
+        "en": "Text in this field means that a person must review when and how to give the service.",
+        "ar": "وجود نص في هذا الحقل يعني أن على شخص ما أن يراجع متى وكيف تُقدَّم الخدمة."
+      },
+      "example": "As needed for pain"
+    },
+    "TQ1-11": {
+      "nameAr": "التعليمات النصية",
+      "usage": "rare",
+      "summary": {
+        "en": "The full instruction as free text.",
+        "ar": "التعليمات كاملة على شكل نص حر."
+      },
+      "example": "Made-up instruction for testing only"
+    },
+    "TQ1-12": {
+      "nameAr": "الربط بالتوقيت التالي",
+      "usage": "sometimes",
+      "summary": {
+        "en": "Says that another TQ1 follows, and how the two timings relate.",
+        "ar": "يبيّن أن مقطع TQ1 آخر يأتي بعده، وكيف يرتبط التوقيتان."
+      },
+      "details": {
+        "en": "Required when the TQ1 segment repeats. S: the next timing starts after this one. A: both run in parallel. C: this one gives the time to start, the next one the time to complete.",
+        "ar": "مطلوب عندما يتكرر المقطع TQ1. S: يبدأ التوقيت التالي بعد هذا. وA: يعمل التوقيتان بالتوازي. وC: يحدد هذا وقت البدء، ويحدد التالي وقت الإكمال."
+      },
+      "example": "S",
+      "table": "0472",
+      "values": [
+        {
+          "code": "S",
+          "en": "Synchronous: do the next timing after this one",
+          "ar": "متتابع: نفّذ التوقيت التالي بعد هذا"
+        },
+        {
+          "code": "A",
+          "en": "Asynchronous: do the next timing in parallel",
+          "ar": "متوازٍ: نفّذ التوقيت التالي في الوقت نفسه"
+        },
+        {
+          "code": "C",
+          "en": "Actuation time: the next timing gives the completion time",
+          "ar": "وقت البدء: التوقيت التالي يحدد وقت الإكمال"
+        }
+      ]
+    },
+    "TQ1-13": {
+      "nameAr": "مدة المرة الواحدة",
+      "usage": "rare",
+      "summary": {
+        "en": "How long one single performance of the service lasts, for example 20 minutes.",
+        "ar": "المدة التي تستغرقها مرة واحدة من الخدمة، مثل 20 دقيقة."
+      },
+      "example": "20^min"
+    },
+    "TQ1-14": {
+      "nameAr": "العدد الكلي للمرات",
+      "usage": "rare",
+      "summary": {
+        "en": "How many times in total the service should be done.",
+        "ar": "العدد الكلي لمرات تنفيذ الخدمة."
+      },
+      "details": {
+        "en": "If the end date/time in TQ1-8 comes first, the end date/time wins.",
+        "ar": "إذا جاء تاريخ ووقت الانتهاء في TQ1-8 أولًا، فهو المعتمد."
+      },
+      "example": "9"
+    }
+  }
+}

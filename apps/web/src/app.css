@@ -1372,6 +1372,83 @@ table.codes tr.current td {
   border-inline-start: 2px solid var(--border);
 }
 
+/* The full list of a code table from HL7 Terminology: a quiet button under
+   the short list, and the list below it. A long list has a filter box and
+   scrolls in a box of fixed height, so the panel does not jump while a
+   user filters. */
+.full-codes {
+  margin-block: 6px 4px;
+}
+
+button.full-toggle {
+  padding: 3px 10px;
+  font-size: 0.875rem;
+  text-align: start;
+}
+
+.full-title {
+  font-weight: 600;
+  margin: 8px 0 2px;
+}
+
+.full-note {
+  font-size: 0.85rem;
+  margin: 2px 0;
+}
+
+.full-search {
+  margin-block: 6px 4px;
+}
+
+.full-search input:disabled {
+  opacity: 0.6;
+}
+
+.full-box {
+  margin-top: 4px;
+}
+
+.full-box-long {
+  height: min(20rem, 50vh);
+  overflow: auto;
+  overscroll-behavior: contain;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+}
+
+.full-box-long > p {
+  margin: 8px;
+}
+
+table.full-table {
+  width: 100%;
+  min-width: 0;
+  margin-top: 0;
+}
+
+.full-box-long table.full-table thead th {
+  position: sticky;
+  top: 0;
+  background: var(--bg);
+  box-shadow: inset 0 -1px 0 var(--border);
+}
+
+table.full-table td.full-code {
+  width: 1%;
+  white-space: nowrap;
+}
+
+table.full-table td {
+  overflow-wrap: anywhere;
+}
+
+/* Long codes (for example "UNICODE UTF-16") wrap on a phone. */
+@media (max-width: 480px) {
+  table.full-table td.full-code {
+    white-space: normal;
+  }
+}
+
 /* Explanation panel: a sheet at the bottom on narrow screens,
    a column next to the message on wide screens */
 

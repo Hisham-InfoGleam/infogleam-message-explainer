@@ -2,6 +2,92 @@
 
 All notable changes to this project are listed here.
 
+## Unreleased
+
+- Full code lists from HL7 Terminology (THO) 7.5.0, the current code
+  lists of HL7 (CC0). Under a code list, a button such as "Show all 384
+  codes" shows every code of the table with its meaning, sorted by code.
+  The code of the message is marked, also when it is not in the short
+  list. A long list
+  has a box "Find a code or meaning", a count of the codes shown, and
+  scrolls in its own box, so the panel does not jump. A table without a
+  short list shows the button alone, for example "Show all 57 codes of
+  HL7 table 0371". For a user-defined table the button says "codes HL7
+  suggests". The button shows only when HL7 Terminology has more codes
+  than the short list.
+  - A note says that HL7 Terminology is the list of HL7 for all v2
+    versions, so it can have codes that are not in the version of the
+    message. A line names the source and its license.
+  - On the Arabic page the meanings stay in English, left to right, as
+    HL7 Terminology gives them, with a line that says so.
+  - Five meanings end with a short note about the status of the code
+    in HL7 Terminology. The tool shows no code status, so these notes
+    are left out.
+  - The list works with the keyboard and with screen readers, on phones
+    and from right to left.
+- The full lists are a second script file of the page (about 31 kB
+  gzip). The page loads it from its own site, and only the first time a
+  user opens a full list. The Content Security Policy did not change: the
+  page still loads nothing from other sites and cannot send data.
+- The calm hint "This code is not in HL7 table ... (v2.9)" and the check
+  C2 now cover 50 HL7 tables instead of 20. For 49 of them the tool uses
+  the HL7 Terminology list, for example 0003 (event type), 0076 (message
+  type), 0354 (message structure), 0119 (order control) and 0487
+  (specimen type). Each of these lists holds every code of the HL7 v2.9
+  table (checked against the v2.9 standard text), so the hint stays true.
+  Table 0136 (yes or no) keeps its own complete list.
+- No "not in the table" hint when part 3 of a coded value (the name of
+  the coding system) names another system than the HL7 table, for
+  example `L` for a local code instead of `HL70487`. No such hint either
+  for message types and trigger events that start with `Z`, because they
+  are for local use.
+- New explanations for four segments, in English and Arabic: `MSA`
+  (message acknowledgment), `NTE` (notes and comments: a note for the
+  segment above it), `SPM` (specimen) and `TQ1` (timing and quantity).
+  - Their field names, data types and repeat rules come from HL7's v2-to-
+    FHIR project, checked against HL7 v2.9. Corrected: the names of
+    `NTE-1` and `SPM-2`. Added, because the source did not have them:
+    `SPM-33`, `SPM-34` and `SPM-35`.
+  - The fields that HL7 v2.9 withdrew (`MSA-3`, `MSA-5` and `MSA-6`) say
+    "withdrawn in v2.9".
+  - New component names for the data type `RPT` (repeat pattern, in
+    `TQ1-3`), and the tables of its components.
+  - The message checks now check the fields of these segments. They no
+    longer get the note "The tool does not check this segment yet".
+  - Short code lists with every v2.9 code for the tables 0008
+    (acknowledgment code), 0105 (source of comment), 0364 (comment type),
+    0472, 0491, 0492, 0494, 0520 and 0527.
+- Two new made-up samples in the group "Lab orders and results": "Lab
+  order with specimen, timing and a note (OML^O21, v2.9)" and
+  "Acknowledgment of the lab order (ACK^O21, v2.9)". The message checks
+  find no problems in them.
+- `MSH-13` (sequence number): the text now says that the receiver
+  repeats the number of each message it accepts in `MSA-4`, as HL7 v2.9
+  says. Only after a restart with 0 does `MSA-4` hold the number the
+  receiver expects next. Before, the text said that `MSA-4` always holds
+  the next expected number.
+- Texts: the rule C2 and the line "Not checked yet" of the message checks
+  say which codes the tool checks now. The rule G2 names the 14 explained
+  segments. New meanings of the data types FT (formatted text), RPT
+  (repeat pattern) and TM (time).
+- Credits: HL7 Terminology, with its attribution line, in the Credits
+  page (NOTICE), LICENSES.md, the README and the README of the field
+  dictionary.
+- New script `packages/core/scripts/build-terminology.mjs` (`npm run
+  build:terminology -w packages/core`) builds the code list files from the
+  THO package. How to rebuild: [docs/development.md](docs/development.md).
+- The English page now downloads about 25.7 kB more on the first visit
+  (204 kB instead of 178 kB, gzip): about 14.5 kB for the four segments
+  and about 11 kB for the code lists in the page (the codes for the hints
+  and the counts) and the full list feature. In a test with a CPU four
+  times slower, the page needs a few milliseconds more to run its script.
+  The other times stayed within their normal spread.
+- Tests for all of this: the files from HL7 Terminology, the hints and
+  the coding system rule, the new segments and samples, and in the
+  browser the full lists (loaded only when opened, filter, keyboard), the
+  hint and the new segments, in English and Arabic, on wide screens and
+  phones.
+
 ## 0.9.4 - 2026-12-03
 
 - The page now says in three places that its field names, data types and

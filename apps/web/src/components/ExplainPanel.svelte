@@ -3,13 +3,14 @@
 <script lang="ts">
   import { dataTypeKind, LATEST_VERSION, partNamesType, type ParsedMessage } from '@infogleam/message-explainer-core';
   import { format, type Lang, type Messages } from '../i18n';
-  import { fieldHints, partCodes } from '../lib/codes';
+  import { fieldHints, offersFullList, partCodes } from '../lib/codes';
   import { maskKey } from '../lib/rows';
   import { partInfo, type Selection } from '../lib/selection';
   import { fieldName, repeatText, splitTemplate } from '../lib/text';
   import { laterValues, showsWithdrawn, typeMarkVersion, type VersionView } from '../lib/versions';
   import CodeTable from './CodeTable.svelte';
   import FieldPanel from './FieldPanel.svelte';
+  import FullCodeList from './FullCodeList.svelte';
   import Icon from './Icon.svelte';
   import TypeMark from './TypeMark.svelte';
 
@@ -181,8 +182,20 @@
     <div class="xp-block xp-codes">
       {#if codeTable.values}
         <CodeTable values={codeTable.values} caption={codeTable.caption} codes={[codeTable.code]} {lang} {t} {ver} />
-      {:else}
+      {:else if codeTable.fullCount === 0}
         <p class="code-source">{codeTable.caption}</p>
+      {/if}
+      {#if offersFullList(codeTable.table, codeTable.values)}
+        {#key codeTable.table}
+          <FullCodeList
+            table={codeTable.table}
+            count={codeTable.fullCount}
+            alone={!codeTable.values}
+            codes={[codeTable.code]}
+            {lang}
+            {t}
+          />
+        {/key}
       {/if}
       {#if codeTable.hint}
         <p class="hint code-hint" role="note">{codeTable.hint}</p>

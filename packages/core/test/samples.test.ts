@@ -43,6 +43,13 @@ const CASES: SampleCase[] = [
   },
   { file: 'v28-adt-a08.hl7', version: '2.8', support: 'supported', segments: ['MSH', 'EVN', 'PID', 'PV1'] },
   { file: 'v29-adt-a04.hl7', version: '2.9', support: 'supported', segments: ['MSH', 'EVN', 'PID', 'PV1'] },
+  {
+    file: 'v29-oml-o21.hl7',
+    version: '2.9',
+    support: 'supported',
+    segments: ['MSH', 'PID', 'PV1', 'ORC', 'TQ1', 'OBR', 'NTE', 'SPM'],
+  },
+  { file: 'v29-ack-o21.hl7', version: '2.9', support: 'supported', segments: ['MSH', 'MSA'] },
 ];
 
 function seg(m: ParsedMessage, name: string, occurrence = 1): HL7Segment {
@@ -194,6 +201,32 @@ describe('version samples', () => {
     expect([2, 7].map((n) => component(pid, 40, n))).toEqual(['PRN', '5550104']);
     expect(value(seg(m, 'PV1'), 2)).toBe('');
     expect(value(seg(m, 'PV1'), 44)).toBe('20261108135500');
+  });
+
+  it('v2.9 lab order has timing, a note and a specimen, and asks only for an accept acknowledgment', () => {
+    const m = parseMessage(readSample('v29-oml-o21.hl7'));
+    const msh = seg(m, 'MSH');
+    expect(value(msh, 9)).toBe('OML^O21^OML_O21');
+    expect([value(msh, 15), value(msh, 16)]).toEqual(['AL', 'NE']);
+    expect(value(seg(m, 'ORC'), 1)).toBe('NW');
+    expect(value(seg(m, 'ORC'), 2)).toBe(value(seg(m, 'OBR'), 2));
+    expect(value(seg(m, 'TQ1'), 9)).toBe('R^Routine^HL70485');
+    expect(value(seg(m, 'NTE'), 2)).toBe('P');
+    expect(value(seg(m, 'NTE'), 4)).toBe('RE^Remark^HL70364');
+    expect(value(seg(m, 'SPM'), 4)).toBe('BLD^Whole blood^HL70487');
+    expect(value(seg(m, 'SPM'), 7)).toBe('VENIP^Venipuncture^HL70488');
+    expect(value(seg(m, 'SPM'), 17)).toBe(value(seg(m, 'TQ1'), 7));
+  });
+
+  it('v2.9 ACK accepts the lab order: MSA-2 is MSH-10 of the order', () => {
+    const order = parseMessage(readSample('v29-oml-o21.hl7'));
+    const ack = parseMessage(readSample('v29-ack-o21.hl7'));
+    expect(value(seg(ack, 'MSH'), 9)).toBe('ACK^O21^ACK');
+    expect(value(seg(ack, 'MSA'), 1)).toBe('CA');
+    expect(value(seg(ack, 'MSA'), 2)).toBe(value(seg(order, 'MSH'), 10));
+    expect(value(seg(ack, 'MSH'), 10)).not.toBe(value(seg(order, 'MSH'), 10));
+    // The answer goes back: sender and receiver swap.
+    expect([value(seg(ack, 'MSH'), 3), value(seg(ack, 'MSH'), 5)]).toEqual([value(seg(order, 'MSH'), 5), value(seg(order, 'MSH'), 3)]);
   });
 
   it('only the v2.3 sample has fields newer than its version', () => {

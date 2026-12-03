@@ -59,7 +59,11 @@ export interface Mark {
 
 const RANK: Record<CheckLevel, number> = { problem: 0, differs: 1, note: 2 };
 
-/** Chapter of the attribute table of each explained segment (the same in v2.3 to v2.9). */
+/**
+ * Chapter of the attribute table of each explained segment. For MSH to OBX
+ * it is the same in v2.3 to v2.9. For MSA, NTE, TQ1 and SPM it is the
+ * chapter in v2.9.
+ */
 const SEGMENT_CHAPTER: Record<string, string> = {
   MSH: '2',
   EVN: '3',
@@ -71,6 +75,10 @@ const SEGMENT_CHAPTER: Record<string, string> = {
   OBR: '4',
   DG1: '6',
   OBX: '7',
+  MSA: '2',
+  NTE: '2',
+  TQ1: '4',
+  SPM: '7',
 };
 
 /** Checks that are the tool's own rules, not rules of the HL7 standard. */

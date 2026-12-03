@@ -114,9 +114,10 @@ purpose, by agreement. So the list says "differs from HL7", never "wrong".
 - The version in `MSH-12`: empty, unknown, older than 2.3, or a message
   that uses fields of a later version than it says.
 - The fields of `MSH`, `EVN`, `PID`, `PV1`, `NK1`, `ORC`, `OBR`, `OBX`,
-  `AL1` and `DG1` in HL7 v2.9: a field after the last one, an empty
-  required field, and a field that repeats more times than allowed. A
-  field that holds only `""` (delete the value) counts as filled.
+  `AL1`, `DG1`, `MSA`, `NTE`, `SPM` and `TQ1` in HL7 v2.9: a field after
+  the last one, an empty required field, and a field that repeats more
+  times than allowed. A field that holds only `""` (delete the value)
+  counts as filled.
 - The form of dates, times and numbers in these fields: `DT`, `DTM`, `NM`
   and `SI` (and `TS` and `TM` where a field has them), with the rules of
   the version (for example, from v2.8 a number needs a digit before the
@@ -127,15 +128,22 @@ purpose, by agreement. So the list says "differs from HL7", never "wrong".
     v2.9 uses the three-letter ISO 3166 codes (table 0399), for example
     `USA`. Many systems send two letters, so check what the receiver
     expects.
-  - a code that is not in a small HL7 table whose codes the tool all
-    knows, for example the use code in `PID-13.2` (table 0201). A site may
-    add local codes to an HL7 table, so such a code can still be right.
+  - a code that is not in an HL7 table whose codes the tool all knows,
+    for example the use code in `PID-13.2` (table 0201) or the specimen
+    type in `SPM-4.1` (table 0487). For most HL7 tables the tool knows
+    every code from HL7 Terminology (see [Code tables](#code-tables)). A
+    site may add local codes to an HL7 table, so such a code can still be
+    right.
 
   These two checks run for every version, and also without one, because
   their text names v2.9. They skip an empty value and `""`. They never
-  look at the codes of user-defined tables.
+  look at the codes of user-defined tables. There is no "not in the table"
+  note when part 3 of a coded value names another coding system than the
+  HL7 table (for example `L` for a local code, instead of `HL70487`), and
+  none for message types and trigger events that start with `Z` (they are
+  for local use).
 - Other segments get one note each: a local `Z` segment, or a segment the
-  tool does not explain yet (for example `NTE`).
+  tool does not explain yet (for example `PD1`).
 
 **The checks follow the version.** They use the version in **Explain as
 version**. When you pick another version, they run again.
@@ -173,10 +181,10 @@ position, field name and sentence).
 rules, versions and counts only. So you can paste the copied list into a
 ticket.
 
-**Not checked yet:** most codes (table values; only the two code checks
-above run), segment order and required segments, parts inside fields,
-lengths, conditional (C) rules, and local rules from your partner's
-interface spec.
+**Not checked yet:** the codes of user-defined and outside tables (and of
+a few HL7 tables), segment order and required segments, parts inside
+fields, lengths, conditional (C) rules, and local rules from your
+partner's interface spec.
 
 ### The message view
 
@@ -273,6 +281,23 @@ A field and its component share one list when they use the same table, for
 example `EVN-1` and `MSH-9.2` (table 0003). The lists are short: they show
 common codes, not the whole table.
 
+**The full list.** When HL7 Terminology has more codes for the table than
+the short list, a button under the list says, for example, **Show all 384
+codes**. Click it to see every code of the table with its meaning, sorted
+by code. The code of the message is marked, also when it is not in the
+short list. A long
+list has a box **Find a code or meaning** and scrolls in its own box. Click
+**Hide the full list** to close it. A table without a short list shows the
+button alone, for example **Show all 57 codes of HL7 table 0371**. For a
+user-defined table the button says "codes HL7 suggests".
+
+HL7 Terminology is the current set of code lists of HL7, for all v2
+versions. So a full list can have codes that are not in the version of
+your message. The meanings are in English, as HL7 Terminology gives them,
+also on the Arabic page. The full lists are a second file of the page. It
+loads from the same site the first time you open a full list. No other
+site is used.
+
 Under the list, a calm hint can say that a code needs a second look. It
 is not a warning:
 
@@ -280,14 +305,20 @@ is not a warning:
   `PID-11.6`, `MSH-12.2` or `MSH-17`. HL7 v2.9 uses the three-letter ISO
   3166 codes in table 0399, for example `USA`. Many systems send two
   letters, so check what the receiver expects.
-- **Not in the table.** For a few small HL7 tables the list holds every
-  code of HL7 v2.9, for example table 0201 (`PID-13.2`). A code that is not
-  in such a list gets the hint "This code is not in HL7 table 0201
-  (v2.9)." A site may add local codes, so the code can still be right.
+- **Not in the table.** For most HL7 tables the tool knows every code:
+  the list of HL7 Terminology for the table holds every code of HL7 v2.9.
+  For a few small HL7 tables the short list holds every code. A code that
+  is not in the list gets the hint, for example "This code is not in HL7
+  table 0201 (v2.9)." A site may add local codes, so the code can still
+  be right.
 
-There is no hint for an empty value, for `""`, or for a user-defined
-table. The hints follow HL7 v2.9 and show for every version. The message
-checks list the same places as notes.
+There is no hint for an empty value, for `""`, for a user-defined table,
+or for a table defined outside HL7. There is no "not in the table" hint
+when part 3 of a coded value (the name of the coding system) names
+another system than the HL7 table, for example `L` instead of `HL70487`,
+and none for message types and trigger events that start with `Z`. The
+hints follow HL7 v2.9 and show for every version. The message checks list
+the same places as notes.
 
 ### Component names
 
@@ -304,8 +335,12 @@ in `MSH-12` and `MOC` in `OBR-23`.
 
 Each segment block shows the segment name and title, for example
 `PID Patient Identification`, and a one-line summary. Click **More** to read
-more about the segment. Segments that the tool does not explain yet (for
-example `NTE` or Z-segments) show "No explanation yet".
+more about the segment. The tool explains 14 segments: `MSH`, `EVN`, `PID`,
+`PV1`, `NK1`, `ORC`, `OBR`, `OBX`, `AL1`, `DG1`, `MSA` (the answer in an
+acknowledgment), `NTE` (a note for the segment above it), `SPM` (a
+specimen) and `TQ1` (the timing of an order). Segments that the tool does
+not explain yet (for example `PD1` or Z-segments) show "No explanation
+yet".
 
 The segment buttons above the list jump to a segment.
 
@@ -400,10 +435,16 @@ The lesson 1 sample is a short patient admission (`ADT^A01`) in v2.5.1,
 with `MSH`, `EVN`, `PID` and `PV1`. The message checks find no problems
 in it.
 
-The v2.9 sample (`ADT^A04`, register a patient) has two mistakes on
+The v2.9 sample `ADT^A04` (register a patient) has two mistakes on
 purpose, so you can see the field checks at work: the birth date in `PID-7`
 does not exist (31 February), and the required field `PV1-2` (patient
 class) is empty. The message checks list both.
+
+Two v2.9 samples go together: a lab order (`OML^O21`) with the timing of
+the order (`TQ1`), a note (`NTE`) and the specimen (`SPM`), and the
+acknowledgment of that order (`ACK^O21`, with `MSA`). In the
+acknowledgment, `MSA-2` holds the message control ID (`MSH-10`) of the
+order. The message checks find no problems in them.
 
 ## Mask patient data
 
@@ -498,5 +539,5 @@ the Terms page.
 ## Credits and source code
 
 The footer links to the Terms, Privacy and Credits pages, and to the source
-code. The Credits page lists where the field data and the Arabic font come
-from, and their licenses.
+code. The Credits page lists where the field data, the code lists (HL7
+Terminology) and the Arabic font come from, and their licenses.

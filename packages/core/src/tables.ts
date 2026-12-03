@@ -4,13 +4,15 @@
 // HL7 code tables: the type of each table the tool shows, the table of each
 // component, the common codes of a table, and calm hints about codes. The
 // data is in dictionary/v29-reference.json (HL7 v2.9 facts, our own words,
-// MPL-2.0) and in the code lists of the explanations. All of it follows
-// HL7 v2.9, so the hints say "v2.9" and do not depend on the message
-// version.
+// MPL-2.0), in the code lists of the explanations, and in the code lists of
+// HL7 Terminology (see terminology.ts). The hints say "v2.9" and do not
+// depend on the message version: each list that the hints use holds every
+// code that HL7 v2.9 lists for its table.
 
 import reference from './dictionary/v29-reference.json' with { type: 'json' };
 import { dataTypeKind, getComponentDoc, partNamesType, type SegmentRef } from './datatypes.js';
 import { DOCUMENTED_SEGMENTS, getFieldDoc, type CodeValue, type LocalText } from './dictionary.js';
+import { hintCodes } from './terminology.js';
 import type { HL7Field, HL7Segment } from './types.js';
 
 /**
@@ -160,21 +162,77 @@ export function partTable(segment: SegmentRef, field: number, comp: number, sub?
  * - two-letters: a country code (table 0399) with two letters. HL7 v2.9
  *   uses the three-letter codes of ISO 3166.
  * - not-in-table: the code is not in an HL7 table (type HL7) whose codes
- *   the tool all knows (complete).
+ *   the tool all knows: the HL7 Terminology list of the table (see
+ *   hintCodes in terminology.ts), or else a complete short list.
  */
 export type CodeHint = 'two-letters' | 'not-in-table';
+
+// Tables whose codes starting with the letter Z are for local use: message
+// types (0076) and trigger events (0003). HL7 v2.9, chapter 2, section
+// 2.5.1 (Messages). The standard never defines these codes, so they get no
+// hint.
+const LOCAL_Z_TABLES: ReadonlySet<string> = new Set(['0003', '0076']);
+
+/**
+ * True when a coding system name says that a code comes from another
+ * system than the HL7 table. The HL7 name of a table is HL7 and the table
+ * number, for example HL70487 (HL7 v2.9, chapter 2A, CWE.3 and CNE.3, and
+ * table 0396). An empty name says nothing.
+ */
+function otherSystem(table: string, system: string | undefined): boolean {
+  return system !== undefined && system !== '' && system !== `HL7${table}`;
+}
 
 /**
  * The hint for one code in a table, or undefined. There is never a hint
  * for an empty value or for the HL7 null "" (delete the value), and never a
  * not-in-table hint for a User, External or HL7-EXT table.
+ *
+ * `system` is the name of the coding system that goes with the code, for
+ * the first part of a coded value (see codingSystemOf). When it names
+ * another system than the HL7 table, there is no not-in-table hint: the
+ * code then comes from that system.
  */
-export function codeHint(table: string | undefined, code: string): CodeHint | undefined {
+export function codeHint(table: string | undefined, code: string, system?: string): CodeHint | undefined {
   if (table === undefined || typeof code !== 'string' || code === '' || code === '""') return undefined;
   if (table === COUNTRY_TABLE) return /^[A-Za-z]{2}$/.test(code) ? 'two-letters' : undefined;
   const doc = getTableDoc(table);
-  if (doc?.type !== 'HL7' || !doc.complete || !doc.values) return undefined;
+  if (doc?.type !== 'HL7' || otherSystem(table, system)) return undefined;
+  if (LOCAL_Z_TABLES.has(table) && code.startsWith('Z')) return undefined;
+  const all = hintCodes(table);
+  if (all) return all.has(code) ? undefined : 'not-in-table';
+  if (!doc.complete || !doc.values) return undefined;
   return doc.values.some((v) => v.code === code) ? undefined : 'not-in-table';
+}
+
+// Coded data types: part 1 is the code (identifier) and part 3 the name of
+// its coding system.
+const CODED_TYPES: ReadonlySet<string> = new Set(['CWE', 'CNE', 'CE']);
+
+/**
+ * The name of the coding system that goes with the code of a part, or
+ * undefined: for component 1 of a coded field (CWE, CNE or CE) it is
+ * component 3, and for sub-component 1 of a coded component it is
+ * sub-component 3. Numbers are 1-based. For OBX-5 in a parsed OBX
+ * segment, the data type in OBX-2 is used.
+ */
+export function codingSystemOf(
+  segment: HL7Segment,
+  field: HL7Field,
+  rep: number,
+  comp: number,
+  sub?: number,
+): string | undefined {
+  const components = field.repetitions[rep - 1]?.components;
+  if (!components) return undefined;
+  if (sub === undefined) {
+    if (comp !== 1) return undefined;
+    const type = partNamesType(segment, field.position)?.dataType;
+    return type !== undefined && CODED_TYPES.has(type) ? (components[2]?.value ?? '') : undefined;
+  }
+  if (sub !== 1) return undefined;
+  const type = getComponentDoc(segment, field.position, comp)?.dataType;
+  return type !== undefined && CODED_TYPES.has(type) ? (components[comp - 1]?.subComponents[2] ?? '') : undefined;
 }
 
 /** A hint at one place in a field. Numbers are 1-based. */
@@ -190,7 +248,8 @@ export interface CodeHintAt {
 /**
  * The hints for the codes in one field of a parsed segment, in the order
  * of the field (by repetition, component and sub-component). Each part is
- * checked against its own table (see partTable). MSH-1 and MSH-2 hold the
+ * checked against its own table (see partTable), with the coding system
+ * that goes with it (see codingSystemOf). MSH-1 and MSH-2 hold the
  * delimiters and are skipped.
  */
 export function fieldCodeHints(segment: HL7Segment, field: HL7Field): CodeHintAt[] {
@@ -202,13 +261,15 @@ export function fieldCodeHints(segment: HL7Segment, field: HL7Field): CodeHintAt
       if (comp.subComponents.length > 1) {
         comp.subComponents.forEach((text, i) => {
           const table = partTable(segment, field.position, comp.position, i + 1);
-          const hint = codeHint(table, text);
-          if (hint && table) out.push({ hint, table, rep: rep.index, comp: comp.position, sub: i + 1 });
+          if (table === undefined) return;
+          const hint = codeHint(table, text, codingSystemOf(segment, field, rep.index, comp.position, i + 1));
+          if (hint) out.push({ hint, table, rep: rep.index, comp: comp.position, sub: i + 1 });
         });
       } else {
         const table = partTable(segment, field.position, comp.position);
-        const hint = codeHint(table, comp.value);
-        if (hint && table) out.push({ hint, table, rep: rep.index, comp: comp.position });
+        if (table === undefined) continue;
+        const hint = codeHint(table, comp.value, codingSystemOf(segment, field, rep.index, comp.position));
+        if (hint) out.push({ hint, table, rep: rep.index, comp: comp.position });
       }
     }
   }

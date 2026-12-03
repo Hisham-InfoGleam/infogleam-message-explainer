@@ -11,7 +11,9 @@ import v24OrmO01 from '../../../../samples/v24-orm-o01.hl7?raw';
 import v251OruR01 from '../../../../samples/v251-oru-r01.hl7?raw';
 import v27OruR01 from '../../../../samples/v27-oru-r01.hl7?raw';
 import v28AdtA08 from '../../../../samples/v28-adt-a08.hl7?raw';
+import v29AckO21 from '../../../../samples/v29-ack-o21.hl7?raw';
 import v29AdtA04 from '../../../../samples/v29-adt-a04.hl7?raw';
+import v29OmlO21 from '../../../../samples/v29-oml-o21.hl7?raw';
 
 // By HL7 version, oldest first.
 export const SAMPLES = {
@@ -25,6 +27,8 @@ export const SAMPLES = {
   'v27-oru-r01': v27OruR01,
   'v28-adt-a08': v28AdtA08,
   'v29-adt-a04': v29AdtA04,
+  'v29-oml-o21': v29OmlO21,
+  'v29-ack-o21': v29AckO21,
 } as const;
 
 export type SampleId = keyof typeof SAMPLES;
@@ -41,7 +45,7 @@ export type SampleGroupId = 'lessons' | 'admission' | 'lab';
 export const SAMPLE_GROUPS: readonly { id: SampleGroupId; ids: readonly SampleId[] }[] = [
   { id: 'lessons', ids: ['lesson1-adt-a01'] },
   { id: 'admission', ids: ['v22-adt-a01', 'v23-adt-a01', 'adt-a01', 'v28-adt-a08', 'v29-adt-a04'] },
-  { id: 'lab', ids: ['v24-orm-o01', 'oru-r01', 'v251-oru-r01', 'v27-oru-r01'] },
+  { id: 'lab', ids: ['v24-orm-o01', 'oru-r01', 'v251-oru-r01', 'v27-oru-r01', 'v29-oml-o21', 'v29-ack-o21'] },
 ];
 
 /** True when the id is one of the samples. */

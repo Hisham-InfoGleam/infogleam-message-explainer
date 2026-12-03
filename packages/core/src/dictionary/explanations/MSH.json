@@ -410,8 +410,8 @@
         "ar": "رقم متتابع لبروتوكول الأرقام التسلسلية الاختياري، الذي يساعد على منع الرسائل المكررة أو التي تصل بغير ترتيبها."
       },
       "details": {
-        "en": "When this field has a value, the sequence number protocol is in use. The sender adds one for each message. The receiver checks the order and reports the next expected number in MSA-4. Zero is reserved for starting the link.",
-        "ar": "حين يحمل هذا الحقل قيمة فهذا يعني استخدام بروتوكول الأرقام التسلسلية. ويزيد المُرسِل الرقم بمقدار واحد مع كل رسالة. ويتحقق المستقبِل من الترتيب ويذكر الرقم المتوقع التالي في MSA-4. والصفر محجوز لبدء الاتصال."
+        "en": "A value here means the sequence number protocol is in use. The sender adds one for each message. The receiver repeats the number of each accepted message in MSA-4. Zero is reserved for starting the link; then MSA-4 holds the next expected number.",
+        "ar": "وجود قيمة هنا يعني استخدام بروتوكول الأرقام التسلسلية. ويزيد المُرسِل الرقم بمقدار واحد مع كل رسالة. ويكرر المستقبِل في MSA-4 رقم كل رسالة يقبلها. والصفر محجوز لبدء الاتصال، وعندها يحمل MSA-4 الرقم المتوقع التالي."
       },
       "example": "1001"
     },

@@ -10,6 +10,7 @@ import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 import {
   codeHint,
+  codingSystemOf,
   COUNTRY_TABLE,
   DOCUMENTED_SEGMENTS,
   fieldCodeHints,
@@ -130,7 +131,7 @@ describe('v29-reference.json', () => {
 
   it('lists the fields that HL7 v2.9 withdrew, and only fields of the field list', () => {
     const ids = new Set(allFields().map((f) => f.id));
-    expect(reference.withdrawn).toHaveLength(50);
+    expect(reference.withdrawn).toHaveLength(53);
     for (const id of reference.withdrawn) expect(ids.has(id), id).toBe(true);
     // The fields named in the corrections note of hl7-fields.json are among them.
     for (const id of ['PID-4', 'PID-20', 'OBR-6', 'OBR-14', 'OBR-15', 'AL1-6', 'DG1-2']) expect(reference.withdrawn, id).toContain(id);
@@ -158,12 +159,12 @@ describe('the type of a table in HL7 v2.9', () => {
       .filter(([, raw]) => raw.complete)
       .map(([table, raw]) => `${raw.type} ${table}`);
     expect(complete.filter((t) => t.startsWith('HL7 ')).map((t) => t.slice(4))).toEqual([
-      '0038', '0061', '0065', '0080', '0121', '0124', '0136', '0155', '0201', '0202', '0207', '0224', '0225', '0356',
-      '0444', '0465', '0482', '0483', '0728', '0731',
+      '0008', '0038', '0061', '0065', '0080', '0105', '0121', '0124', '0136', '0155', '0201', '0202', '0207', '0224',
+      '0225', '0356', '0444', '0465', '0472', '0482', '0483', '0494', '0520', '0527', '0728', '0731',
     ]);
     expect(complete.filter((t) => t.startsWith('User ')).map((t) => t.slice(5))).toEqual([
       '0004', '0007', '0052', '0062', '0069', '0083', '0092', '0116', '0127', '0128', '0131', '0215', '0220', '0223',
-      '0228', '0231', '0311', '0326', '0339', '0429', '0445',
+      '0228', '0231', '0311', '0326', '0339', '0364', '0429', '0445', '0491', '0492',
     ]);
     // Small tables whose list is not complete: 0103 has N in v2.9 too, 0003 and 0354 are long.
     for (const table of ['0103', '0003', '0354', '0203', '0190', '0200', '0301']) expect(getTableDoc(table)?.complete, table).toBe(false);
@@ -237,6 +238,30 @@ describe('partTable', () => {
     ['ORC', 5, 1, undefined, '0038'],
     // OBX-5 by name only has the data type "varies": no table.
     ['OBX', 5, 1, undefined, undefined],
+    // MSA, NTE, SPM and TQ1.
+    ['MSA', 1, 1, undefined, '0008'],
+    ['MSA', 8, 1, undefined, '0520'],
+    ['MSA', 2, 1, undefined, undefined],
+    ['NTE', 2, 1, undefined, '0105'],
+    ['NTE', 4, 1, undefined, '0364'],
+    ['NTE', 4, 3, undefined, '0396'],
+    // NTE-9, SPM-8 and SPM-27: HL7 v2.9 gives their tables no codes, so the tool shows none.
+    ['NTE', 9, 1, undefined, undefined],
+    ['SPM', 8, 1, undefined, undefined],
+    ['SPM', 27, 1, undefined, undefined],
+    ['SPM', 4, 1, undefined, '0487'],
+    ['SPM', 6, 1, undefined, '0371'],
+    ['SPM', 7, 1, undefined, '0488'],
+    ['SPM', 20, 1, undefined, '0136'],
+    ['SPM', 30, 5, undefined, '0203'],
+    ['SPM', 35, 1, undefined, '0206'],
+    ['TQ1', 3, 1, undefined, '0335'],
+    ['TQ1', 3, 1, 1, '0335'],
+    ['TQ1', 3, 2, undefined, '0527'],
+    ['TQ1', 3, 7, undefined, '0136'],
+    ['TQ1', 3, 8, undefined, '0528'],
+    ['TQ1', 9, 1, undefined, '0485'],
+    ['TQ1', 12, 1, undefined, '0472'],
   ];
 
   it('gives the table of each part by the v2.9 data types', () => {
@@ -279,18 +304,101 @@ describe('codeHint', () => {
     expect(codeHint('0201', '""')).toBeUndefined();
   });
 
-  it('never a not-in-table hint for a User, External or HL7-EXT table, or a list that is not complete', () => {
+  it('never a not-in-table hint for a User, External or HL7-EXT table', () => {
     // 0004 (User) has every suggested code in its list, but a site may use its own.
     expect(getTableDoc('0004')?.complete).toBe(true);
     expect(codeHint('0004', 'ZZ')).toBeUndefined();
     expect(codeHint('0952', 'ZZ')).toBeUndefined();
     expect(codeHint('0340', 'ZZ')).toBeUndefined();
     expect(codeHint('0396', 'ZZ')).toBeUndefined();
-    // 0003 and 0103 are HL7 tables, but their lists are not complete.
-    expect(codeHint('0003', 'Z99')).toBeUndefined();
-    expect(codeHint('0103', 'N')).toBeUndefined();
+    // User tables with an HL7 Terminology list: still no hint.
+    expect(codeHint('0335', 'ZZ')).toBeUndefined();
+    expect(codeHint('0487', 'ZZ')).toBe('not-in-table'); // 0487 is an HL7 table
     expect(codeHint(undefined, 'US')).toBeUndefined();
     expect(codeHint('0053', 'X')).toBeUndefined();
+  });
+
+  it('uses the HL7 Terminology list of an HL7 table, also when the short list is not complete', () => {
+    // 0003 and 0103 have short lists that are not complete.
+    expect(getTableDoc('0003')?.complete).toBe(false);
+    expect(codeHint('0003', 'A01')).toBeUndefined();
+    expect(codeHint('0003', 'O21')).toBeUndefined();
+    expect(codeHint('0003', 'X99')).toBe('not-in-table');
+    expect(codeHint('0103', 'N')).toBeUndefined();
+    expect(codeHint('0103', 'X')).toBe('not-in-table');
+    // Tables of the new segments: MSA-1 (0008), SPM-4 (0487), TQ1-12 (0472).
+    expect(codeHint('0008', 'AA')).toBeUndefined();
+    expect(codeHint('0008', 'OK')).toBe('not-in-table');
+    expect(codeHint('0487', 'BLD')).toBeUndefined();
+    expect(codeHint('0472', 'S')).toBeUndefined();
+    expect(codeHint('0472', 'X')).toBe('not-in-table');
+    // Codes are exact: no other case, no spaces.
+    expect(codeHint('0076', 'adt')).toBe('not-in-table');
+    expect(codeHint('0076', 'ADT ')).toBe('not-in-table');
+    // A complete short list where HL7 Terminology has no list: 0136 (Y and N).
+    expect(codeHint('0136', 'N')).toBeUndefined();
+    expect(codeHint('0136', 'X')).toBe('not-in-table');
+  });
+
+  it('never for message types and trigger events that start with Z (for local use)', () => {
+    expect(codeHint('0003', 'Z99')).toBeUndefined();
+    expect(codeHint('0003', 'ZA1')).toBeUndefined();
+    expect(codeHint('0076', 'ZMS')).toBeUndefined();
+    // Only a capital Z, and only in these two tables.
+    expect(codeHint('0003', 'z99')).toBe('not-in-table');
+    expect(codeHint('0354', 'ZMS_Z01')).toBe('not-in-table');
+    expect(codeHint('0201', 'ZZZ')).toBe('not-in-table');
+  });
+
+  it('no not-in-table hint when the coding system names another system than the HL7 table', () => {
+    expect(codeHint('0487', 'XYZ')).toBe('not-in-table');
+    expect(codeHint('0487', 'XYZ', '')).toBe('not-in-table');
+    expect(codeHint('0487', 'XYZ', 'HL70487')).toBe('not-in-table');
+    expect(codeHint('0487', 'XYZ', 'L')).toBeUndefined();
+    expect(codeHint('0487', 'XYZ', 'SCT')).toBeUndefined();
+    expect(codeHint('0487', 'XYZ', 'HL70488')).toBeUndefined();
+    expect(codeHint('0487', 'XYZ', 'hl70487')).toBeUndefined();
+    expect(codeHint('0487', 'XYZ', '""')).toBeUndefined();
+    // The country hint is not about the coding system.
+    expect(codeHint('0399', 'US', 'ISO3166')).toBe('two-letters');
+  });
+});
+
+describe('codingSystemOf', () => {
+  const parse = (line: string): HL7Segment => parseMessage(['MSH|^~\\&|A|B|C|D|20261203||OML^O21^OML_O21|1|P|2.9', line].join('\r')).segments[1]!;
+  const fieldOf = (s: HL7Segment, n: number) => s.fields.find((f) => f.position === n)!;
+
+  it('gives component 3 for component 1 of a coded field', () => {
+    const spm = parse('SPM|1|S1||BLD^Whole blood^HL70487~XYZ^Made-up^L||||||||||||||||||Y');
+    const f4 = fieldOf(spm, 4);
+    expect(codingSystemOf(spm, f4, 1, 1)).toBe('HL70487');
+    expect(codingSystemOf(spm, f4, 2, 1)).toBe('L');
+    expect(codingSystemOf(spm, f4, 1, 2)).toBeUndefined();
+    expect(codingSystemOf(spm, f4, 3, 1)).toBeUndefined();
+    // A coded field without component 3: empty.
+    const bare = parse('SPM|1|S1||BLD');
+    expect(codingSystemOf(bare, fieldOf(bare, 4), 1, 1)).toBe('');
+    // SPM-20 has the data type ID: not coded.
+    expect(codingSystemOf(spm, fieldOf(spm, 20), 1, 1)).toBeUndefined();
+  });
+
+  it('gives sub-component 3 for sub-component 1 of a coded component', () => {
+    // The tool has no part names for VID (MSH-12), so it cannot tell.
+    const msh = parseMessage('MSH|^~\\&|A|B|C|D|20261203||ADT^A01|1|P|2.9^USA&United States&ISO3166').segments[0]!;
+    const f12 = msh.fields.find((f) => f.position === 12)!;
+    expect(codingSystemOf(msh, f12, 1, 2, 1)).toBeUndefined();
+    // TQ1-3 (RPT): RPT.1 is a CWE, so in TQ1-3.1 sub-component 3 is the coding system.
+    const tq1 = parse('TQ1|1||Q4H&Every 4 hours&HL70335');
+    expect(codingSystemOf(tq1, fieldOf(tq1, 3), 1, 1, 1)).toBe('HL70335');
+    expect(codingSystemOf(tq1, fieldOf(tq1, 3), 1, 1, 2)).toBeUndefined();
+  });
+
+  it('gives no hint for a local code in a coded field, in fieldCodeHints too', () => {
+    const spm = parse('SPM|1|S1||XYZ^Made-up^L~XYZ^Made-up^HL70487~XYZ');
+    expect(fieldCodeHints(spm, fieldOf(spm, 4))).toEqual([
+      { hint: 'not-in-table', table: '0487', rep: 2, comp: 1 },
+      { hint: 'not-in-table', table: '0487', rep: 3, comp: 1 },
+    ]);
   });
 });
 
@@ -309,8 +417,8 @@ describe('fieldCodeHints', () => {
       { hint: 'not-in-table', table: '0201', rep: 1, comp: 2 },
       { hint: 'not-in-table', table: '0202', rep: 2, comp: 3 },
     ]);
-    // PID-3.4.3 "IS" is not in the short list of 0301, which is not complete: no hint.
-    expect(hints(pid, 3)).toEqual([]);
+    // PID-3.4.3 "IS" is not in table 0301: the tool has every code from HL7 Terminology.
+    expect(hints(pid, 3)).toEqual([{ hint: 'not-in-table', table: '0301', rep: 1, comp: 4, sub: 3 }]);
   });
 
   it('checks sub-components against their own table', () => {

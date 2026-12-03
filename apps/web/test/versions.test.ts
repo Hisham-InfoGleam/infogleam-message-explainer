@@ -274,7 +274,7 @@ describe('typeMarkVersion (the version mark beside a data type)', () => {
 
   it('for every field: "withdrawn in v2.9" exactly for the fields that v2.9 withdrew', () => {
     const shown = allFields.filter(({ segment, field }) => showsWithdrawn(getFieldDoc(segment, field, '2.9')!));
-    expect(shown.length).toBe(50);
+    expect(shown.length).toBe(53);
     for (const { segment, field } of shown) expect(getFieldDoc(segment, field)!.withdrawnInLatest, `${segment}-${field}`).toBe(true);
   });
 

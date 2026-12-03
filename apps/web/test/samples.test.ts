@@ -104,7 +104,7 @@ describe('SAMPLE_GROUPS (the sample list on the page)', () => {
     expect([...lessons.ids].sort()).toEqual(SAMPLE_IDS.filter((id) => lessonNumber(id) !== undefined).sort());
     expect(lessons.ids[0]).toBe('lesson1-adt-a01');
     for (const id of admission.ids) expect(code(id), id).toBe('ADT');
-    for (const id of lab.ids) expect(['ORM', 'ORU'], id).toContain(code(id));
+    for (const id of lab.ids) expect(['ORM', 'ORU', 'OML', 'ACK'], id).toContain(code(id));
   });
 
   it('has a group name in both languages', () => {

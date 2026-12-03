@@ -2,13 +2,15 @@
 // Copyright 2026 Hisham Alrashdan (InfoGleam)
 
 // Code tables in the panel: the caption of a table by its type in HL7
-// v2.9, the table of a clicked component, and the calm hints about codes
-// (see tables.ts in the core). The hints name v2.9, so they show for every
-// message version.
+// v2.9, the table of a clicked component, the size of its full list from
+// HL7 Terminology, and the calm hints about codes (see tables.ts in the
+// core). The hints name v2.9, so they show for every message version.
 
 import {
   codeHint,
+  codingSystemOf,
   fieldCodeHints,
+  fullListSize,
   getTableDoc,
   LATEST_VERSION,
   partTable,
@@ -81,10 +83,21 @@ export interface PartCodes {
   caption: string;
   /** The common codes of the table. Undefined when the tool has none. */
   values?: readonly CodeValue[] | undefined;
+  /** The number of codes in the full list of the table (see fullListSize), or 0. */
+  fullCount: number;
   /** The code of the part, to mark in the list. */
   code: string;
   /** A calm hint about the code, or ''. */
   hint: string;
+}
+
+/**
+ * True when the page offers the full list of a table: HL7 Terminology has
+ * more codes for it than the short list shows. A short list that already
+ * holds every code needs no full list.
+ */
+export function offersFullList(table: string | undefined, values: readonly CodeValue[] | undefined): boolean {
+  return table !== undefined && fullListSize(table) > (values?.length ?? 0);
 }
 
 /**
@@ -98,11 +111,24 @@ export function partCode(info: PartInfo): string {
 }
 
 /**
+ * The name of the coding system that goes with the code of a part (see
+ * codingSystemOf in the core). The code of a component with sub-components
+ * is its first sub-component (see partCode).
+ */
+export function partSystem(info: PartInfo): string | undefined {
+  const { sel } = info;
+  if (sel.comp === undefined) return undefined;
+  const comp = info.field.repetitions[sel.rep - 1]?.components[sel.comp - 1];
+  const sub = sel.sub ?? (comp && comp.subComponents.length > 1 ? 1 : undefined);
+  return codingSystemOf(info.segment, info.field, sel.rep, sel.comp, sub);
+}
+
+/**
  * The code table of a clicked component or sub-component: its own table,
  * never the table of the field around it (see partTable in the core). A
  * component and a field with the same table share the code list. Undefined
  * for a field, for a part without a table, and for a part whose table has
- * no list, no source line and no hint.
+ * no list, no full list, no source line and no hint.
  */
 export function partCodes(info: PartInfo, t: Messages, lang: Lang): PartCodes | undefined {
   const { sel } = info;
@@ -112,7 +138,8 @@ export function partCodes(info: PartInfo, t: Messages, lang: Lang): PartCodes | 
   const fieldDoc = info.fieldDoc;
   const values = fieldDoc?.table === table && fieldDoc.values ? fieldDoc.values : getTableDoc(table)?.values;
   const code = partCode(info);
-  const hint = codeHint(table, code);
-  if (!values && !hint && sourceLine(table, t, lang) === '') return undefined;
-  return { table, caption: tableCaption(table, t, lang), values, code, hint: hint ? hintText(hint, table, t) : '' };
+  const hint = codeHint(table, code, partSystem(info));
+  const fullCount = fullListSize(table);
+  if (!values && !hint && fullCount === 0 && sourceLine(table, t, lang) === '') return undefined;
+  return { table, caption: tableCaption(table, t, lang), values, fullCount, code, hint: hint ? hintText(hint, table, t) : '' };
 }

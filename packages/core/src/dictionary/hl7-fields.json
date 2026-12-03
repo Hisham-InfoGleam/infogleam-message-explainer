@@ -2352,7 +2352,489 @@
           "max": 1
         }
       ]
+    },
+    "MSA": {
+      "title": "Message Acknowledgment",
+      "fields": [
+        {
+          "id": "MSA-1",
+          "name": "Acknowledgment Code",
+          "dataType": "ID",
+          "min": 1,
+          "max": 1
+        },
+        {
+          "id": "MSA-2",
+          "name": "Message Control ID",
+          "dataType": "ST",
+          "min": 1,
+          "max": 1
+        },
+        {
+          "id": "MSA-3",
+          "name": "Text Message",
+          "dataType": "ST",
+          "min": 0,
+          "max": 1
+        },
+        {
+          "id": "MSA-4",
+          "name": "Expected Sequence Number",
+          "dataType": "NM",
+          "min": 0,
+          "max": 1
+        },
+        {
+          "id": "MSA-5",
+          "name": "Delayed Acknowledgment Type",
+          "dataType": "ID",
+          "min": 0,
+          "max": 1
+        },
+        {
+          "id": "MSA-6",
+          "name": "Error Condition",
+          "dataType": "CE",
+          "min": 0,
+          "max": 1
+        },
+        {
+          "id": "MSA-7",
+          "name": "Message Waiting Number",
+          "dataType": "NM",
+          "min": 0,
+          "max": 1
+        },
+        {
+          "id": "MSA-8",
+          "name": "Message Waiting Priority",
+          "dataType": "ID",
+          "min": 0,
+          "max": 1
+        }
+      ]
+    },
+    "NTE": {
+      "title": "Notes and Comments",
+      "fields": [
+        {
+          "id": "NTE-1",
+          "name": "Set ID - NTE",
+          "dataType": "SI",
+          "min": 0,
+          "max": 1
+        },
+        {
+          "id": "NTE-2",
+          "name": "Source of Comment",
+          "dataType": "ID",
+          "min": 0,
+          "max": 1
+        },
+        {
+          "id": "NTE-3",
+          "name": "Comment",
+          "dataType": "FT",
+          "min": 0,
+          "max": "*"
+        },
+        {
+          "id": "NTE-4",
+          "name": "Comment Type",
+          "dataType": "CWE",
+          "min": 0,
+          "max": 1
+        },
+        {
+          "id": "NTE-5",
+          "name": "Entered By",
+          "dataType": "XCN",
+          "min": 0,
+          "max": 1
+        },
+        {
+          "id": "NTE-6",
+          "name": "Entered Date/Time",
+          "dataType": "DTM",
+          "min": 0,
+          "max": 1
+        },
+        {
+          "id": "NTE-7",
+          "name": "Effective Start Date",
+          "dataType": "DTM",
+          "min": 0,
+          "max": 1
+        },
+        {
+          "id": "NTE-8",
+          "name": "Expiration Date",
+          "dataType": "DTM",
+          "min": 0,
+          "max": 1
+        },
+        {
+          "id": "NTE-9",
+          "name": "Coded Comment",
+          "dataType": "CWE",
+          "min": 0,
+          "max": "*"
+        }
+      ]
+    },
+    "SPM": {
+      "title": "Specimen",
+      "fields": [
+        {
+          "id": "SPM-1",
+          "name": "Set ID - SPM",
+          "dataType": "SI",
+          "min": 0,
+          "max": 1
+        },
+        {
+          "id": "SPM-2",
+          "name": "Specimen Identifier",
+          "dataType": "EIP",
+          "min": 0,
+          "max": 1
+        },
+        {
+          "id": "SPM-3",
+          "name": "Specimen Parent IDs",
+          "dataType": "EIP",
+          "min": 0,
+          "max": "*"
+        },
+        {
+          "id": "SPM-4",
+          "name": "Specimen Type",
+          "dataType": "CWE",
+          "min": 1,
+          "max": 1
+        },
+        {
+          "id": "SPM-5",
+          "name": "Specimen Type Modifier",
+          "dataType": "CWE",
+          "min": 0,
+          "max": "*"
+        },
+        {
+          "id": "SPM-6",
+          "name": "Specimen Additives",
+          "dataType": "CWE",
+          "min": 0,
+          "max": "*"
+        },
+        {
+          "id": "SPM-7",
+          "name": "Specimen Collection Method",
+          "dataType": "CWE",
+          "min": 0,
+          "max": 1
+        },
+        {
+          "id": "SPM-8",
+          "name": "Specimen Source Site",
+          "dataType": "CWE",
+          "min": 0,
+          "max": 1
+        },
+        {
+          "id": "SPM-9",
+          "name": "Specimen Source Site Modifier",
+          "dataType": "CWE",
+          "min": 0,
+          "max": "*"
+        },
+        {
+          "id": "SPM-10",
+          "name": "Specimen Collection Site",
+          "dataType": "CWE",
+          "min": 0,
+          "max": 1
+        },
+        {
+          "id": "SPM-11",
+          "name": "Specimen Role",
+          "dataType": "CWE",
+          "min": 0,
+          "max": "*"
+        },
+        {
+          "id": "SPM-12",
+          "name": "Specimen Collection Amount",
+          "dataType": "CQ",
+          "min": 0,
+          "max": 1
+        },
+        {
+          "id": "SPM-13",
+          "name": "Grouped Specimen Count",
+          "dataType": "NM",
+          "min": 0,
+          "max": 1
+        },
+        {
+          "id": "SPM-14",
+          "name": "Specimen Description",
+          "dataType": "ST",
+          "min": 0,
+          "max": "*"
+        },
+        {
+          "id": "SPM-15",
+          "name": "Specimen Handling Code",
+          "dataType": "CWE",
+          "min": 0,
+          "max": "*"
+        },
+        {
+          "id": "SPM-16",
+          "name": "Specimen Risk Code",
+          "dataType": "CWE",
+          "min": 0,
+          "max": "*"
+        },
+        {
+          "id": "SPM-17",
+          "name": "Specimen Collection Date/Time",
+          "dataType": "DR",
+          "min": 0,
+          "max": 1
+        },
+        {
+          "id": "SPM-18",
+          "name": "Specimen Received Date/Time",
+          "dataType": "DTM",
+          "min": 0,
+          "max": 1
+        },
+        {
+          "id": "SPM-19",
+          "name": "Specimen Expiration Date/Time",
+          "dataType": "DTM",
+          "min": 0,
+          "max": 1
+        },
+        {
+          "id": "SPM-20",
+          "name": "Specimen Availability",
+          "dataType": "ID",
+          "min": 0,
+          "max": 1
+        },
+        {
+          "id": "SPM-21",
+          "name": "Specimen Reject Reason",
+          "dataType": "CWE",
+          "min": 0,
+          "max": "*"
+        },
+        {
+          "id": "SPM-22",
+          "name": "Specimen Quality",
+          "dataType": "CWE",
+          "min": 0,
+          "max": 1
+        },
+        {
+          "id": "SPM-23",
+          "name": "Specimen Appropriateness",
+          "dataType": "CWE",
+          "min": 0,
+          "max": 1
+        },
+        {
+          "id": "SPM-24",
+          "name": "Specimen Condition",
+          "dataType": "CWE",
+          "min": 0,
+          "max": "*"
+        },
+        {
+          "id": "SPM-25",
+          "name": "Specimen Current Quantity",
+          "dataType": "CQ",
+          "min": 0,
+          "max": 1
+        },
+        {
+          "id": "SPM-26",
+          "name": "Number of Specimen Containers",
+          "dataType": "NM",
+          "min": 0,
+          "max": 1
+        },
+        {
+          "id": "SPM-27",
+          "name": "Container Type",
+          "dataType": "CWE",
+          "min": 0,
+          "max": 1
+        },
+        {
+          "id": "SPM-28",
+          "name": "Container Condition",
+          "dataType": "CWE",
+          "min": 0,
+          "max": 1
+        },
+        {
+          "id": "SPM-29",
+          "name": "Specimen Child Role",
+          "dataType": "CWE",
+          "min": 0,
+          "max": 1
+        },
+        {
+          "id": "SPM-30",
+          "name": "Accession ID",
+          "dataType": "CX",
+          "min": 0,
+          "max": "*"
+        },
+        {
+          "id": "SPM-31",
+          "name": "Other Specimen ID",
+          "dataType": "CX",
+          "min": 0,
+          "max": "*"
+        },
+        {
+          "id": "SPM-32",
+          "name": "Shipment ID",
+          "dataType": "EI",
+          "min": 0,
+          "max": 1
+        },
+        {
+          "id": "SPM-33",
+          "name": "Culture Start Date/Time",
+          "dataType": "DTM",
+          "min": 0,
+          "max": 1
+        },
+        {
+          "id": "SPM-34",
+          "name": "Culture Final Date/Time",
+          "dataType": "DTM",
+          "min": 0,
+          "max": 1
+        },
+        {
+          "id": "SPM-35",
+          "name": "Action Code",
+          "dataType": "ID",
+          "min": 0,
+          "max": 1
+        }
+      ]
+    },
+    "TQ1": {
+      "title": "Timing/Quantity",
+      "fields": [
+        {
+          "id": "TQ1-1",
+          "name": "Set ID - TQ1",
+          "dataType": "SI",
+          "min": 0,
+          "max": 1
+        },
+        {
+          "id": "TQ1-2",
+          "name": "Quantity",
+          "dataType": "CQ",
+          "min": 0,
+          "max": 1
+        },
+        {
+          "id": "TQ1-3",
+          "name": "Repeat Pattern",
+          "dataType": "RPT",
+          "min": 0,
+          "max": "*"
+        },
+        {
+          "id": "TQ1-4",
+          "name": "Explicit Time",
+          "dataType": "TM",
+          "min": 0,
+          "max": "*"
+        },
+        {
+          "id": "TQ1-5",
+          "name": "Relative Time and Units",
+          "dataType": "CQ",
+          "min": 0,
+          "max": "*"
+        },
+        {
+          "id": "TQ1-6",
+          "name": "Service Duration",
+          "dataType": "CQ",
+          "min": 0,
+          "max": 1
+        },
+        {
+          "id": "TQ1-7",
+          "name": "Start date/time",
+          "dataType": "DTM",
+          "min": 0,
+          "max": 1
+        },
+        {
+          "id": "TQ1-8",
+          "name": "End date/time",
+          "dataType": "DTM",
+          "min": 0,
+          "max": 1
+        },
+        {
+          "id": "TQ1-9",
+          "name": "Priority",
+          "dataType": "CWE",
+          "min": 0,
+          "max": "*"
+        },
+        {
+          "id": "TQ1-10",
+          "name": "Condition text",
+          "dataType": "TX",
+          "min": 0,
+          "max": 1
+        },
+        {
+          "id": "TQ1-11",
+          "name": "Text instruction",
+          "dataType": "TX",
+          "min": 0,
+          "max": 1
+        },
+        {
+          "id": "TQ1-12",
+          "name": "Conjunction",
+          "dataType": "ID",
+          "min": 0,
+          "max": 1
+        },
+        {
+          "id": "TQ1-13",
+          "name": "Occurrence duration",
+          "dataType": "CQ",
+          "min": 0,
+          "max": 1
+        },
+        {
+          "id": "TQ1-14",
+          "name": "Total occurrences",
+          "dataType": "NM",
+          "min": 0,
+          "max": 1
+        }
+      ]
     }
   },
-  "corrections": "Checked against the HL7 v2.9 standard text (segment attribute tables) and corrected: ORC-8 and OBR-54 repeat; OBR-17 repeats up to 2 times (the source table had the text 0..2 in the minimum column); MSH-6 repeats; ORC-4 is Placer Order Group Number with data type EI, and ORC-9 is Date/Time of Order Event (the source had the v2.8 values; the older ORC-9 name is kept in otherNames); OBR-29 Parent Results Observation Identifier (a space was missing); OBX-7 Reference Range (the source had References Range, the name up to v2.8.2); DG1-1 Set ID - DG1 and DG1-3 Diagnosis Code - DG1 (the source had the names without the segment); AL1-3 is optional and AL1-6 and DG1-2 are withdrawn, so their minimum is 0; the names of OBR-14, OBR-20 to OBR-23, OBR-25, OBR-26 and OBR-32 to OBR-39 no longer end with the footnote marks * and + of the order chapter. Withdrawn fields keep the data type and repeat rule of the last version before they were withdrawn, as in the older HL7 tables: PID-4 repeats, PID-20 is DLN, OBR-6 and OBR-14 are DTM, OBR-15 is SPS. OBR-55 Action Code (data type ID, new in v2.9) was missing in the source and is added."
+  "corrections": "Checked against the HL7 v2.9 standard text (segment attribute tables) and corrected: ORC-8 and OBR-54 repeat; OBR-17 repeats up to 2 times (the source table had the text 0..2 in the minimum column); MSH-6 repeats; ORC-4 is Placer Order Group Number with data type EI, and ORC-9 is Date/Time of Order Event (the source had the v2.8 values; the older ORC-9 name is kept in otherNames); OBR-29 Parent Results Observation Identifier (a space was missing); OBX-7 Reference Range (the source had References Range, the name up to v2.8.2); DG1-1 Set ID - DG1 and DG1-3 Diagnosis Code - DG1 (the source had the names without the segment); AL1-3 is optional and AL1-6 and DG1-2 are withdrawn, so their minimum is 0; the names of OBR-14, OBR-20 to OBR-23, OBR-25, OBR-26 and OBR-32 to OBR-39 no longer end with the footnote marks * and + of the order chapter. Withdrawn fields keep the data type and repeat rule of the last version before they were withdrawn, as in the older HL7 tables: PID-4 repeats, PID-20 is DLN, OBR-6 and OBR-14 are DTM, OBR-15 is SPS. OBR-55 Action Code (data type ID, new in v2.9) was missing in the source and is added. MSA, NTE, SPM and TQ1 come from the same source and were checked the same way: NTE-1 is Set ID - NTE and SPM-2 is Specimen Identifier (the source had shorter names). SPM-33 Culture Start Date/Time and SPM-34 Culture Final Date/Time (data type DTM) and SPM-35 Action Code (data type ID) were missing in the source and are added."
 }

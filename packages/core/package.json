@@ -20,7 +20,8 @@
     "build": "tsc -p tsconfig.build.json",
     "check": "tsc -p tsconfig.json --noEmit",
     "test": "vitest run",
-    "build:datatypes": "node scripts/build-datatypes.mjs"
+    "build:datatypes": "node scripts/build-datatypes.mjs",
+    "build:terminology": "node scripts/build-terminology.mjs"
   },
   "devDependencies": {
     "@types/node": "^24.0.0",

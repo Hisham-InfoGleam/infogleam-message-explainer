@@ -660,14 +660,15 @@ describe('C1 and C2: codes, by the HL7 v2.9 code tables', () => {
 
   it('C2: never for a user-defined, an External or an HL7-EXT table, or a list that is not complete', () => {
     // PV1-2 (0004, user-defined), PV1-4 (0007, user-defined), OBX-8 (0078,
-    // HL7-EXT), MSH-9.2 (0003, HL7 with only common codes in the list).
+    // HL7-EXT). MSH-9.2 (0003) holds Z99: trigger events that start with Z
+    // are for local use.
     const r = check([cleanSegment('MSH', V, { 9: 'ADT^Z99' }), 'PV1|1|QX||QX', 'OBX|1|ST|T^Test^L||x||||QX'].join('\r'), V);
     expect(only(r, 'C2')).toEqual([]);
   });
 
   it('look at every repetition and sub-component, and only in the explained segments', () => {
     const r = check(
-      messageOf(V, `PID|1||12345^^^DEMO^MR||Doe^Jane||19800101|F|||1 Main St^^Demo City^^12345^US~2 Side St^^Demo City^^12345^GB`, 'ZPI|1|US', 'NTE|1|L|QX'),
+      messageOf(V, `PID|1||12345^^^DEMO^MR||Doe^Jane||19800101|F|||1 Main St^^Demo City^^12345^US~2 Side St^^Demo City^^12345^GB`, 'ZPI|1|US', 'PD1|1|L|QX'),
       V,
     );
     expect(only(r, 'C1').map((f) => [f.position?.rep, f.position?.comp])).toEqual([
@@ -687,22 +688,25 @@ describe('C1 and C2: codes, by the HL7 v2.9 code tables', () => {
 
 describe('G1 and G2: segments the tool does not check', () => {
   it('one note per segment name, with the count', () => {
-    const r = check(messageOf('2.5', 'ZPI|1', 'NTE|1', 'ZPI|2', 'NTE|2', 'NTE|3', 'IN1|1'), '2.5');
+    const r = check(messageOf('2.5', 'ZPI|1', 'PD1|1', 'ZPI|2', 'PD1|2', 'PD1|3', 'IN1|1'), '2.5');
     expect(r.findings.map((f) => [f.id, f.line, f.position?.segment, f.facts.count])).toEqual([
       ['G1', 2, 'ZPI', 2],
-      ['G2', 3, 'NTE', 3],
+      ['G2', 3, 'PD1', 3],
       ['G2', 7, 'IN1', 1],
     ]);
   });
 
   it('no note for the explained segments', () => {
     expect(ids(check(messageOf('2.5', PID('2.5'), cleanSegment('PV1', '2.5')), '2.5'))).toEqual([]);
+    for (const segment of ['MSA', 'NTE', 'SPM', 'TQ1']) {
+      expect(ids(check(messageOf(V, cleanSegment(segment, V)), V)), segment).toEqual([]);
+    }
   });
 });
 
 describe('the result', () => {
   it('is sorted by line, then in check order, and counts the levels', () => {
-    const r = check(['PID|1', cleanSegment('MSH', '2.3', { 12: '2.2' }), 'ZZ1|1', 'NTE|1'].join('\n'));
+    const r = check(['PID|1', cleanSegment('MSH', '2.3', { 12: '2.2' }), 'ZZ1|1', 'PD1|1'].join('\n'));
     expect(r.findings.map((f) => `${f.line}:${f.id}`)).toEqual(['0:S4', '1:S1', '2:V2', '3:G1', '4:G2']);
     expect(r.counts).toEqual({ problem: 1, differs: 0, note: 4 });
     const order = r.findings.map((f) => CHECK_IDS.indexOf(f.id));

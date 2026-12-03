@@ -9,6 +9,8 @@ This folder holds the data the tool uses to describe HL7 v2 segments and fields.
 | `hl7-field-history.json` | Optional: for each field, the name, data type, optionality and repeat limit in each version from 2.3 to 2.9. Empty in this edition | This project, MPL-2.0 |
 | `explanations/` | One file per segment with short explanations in English and Arabic | Written for this project in our own words, MPL-2.0 |
 | `v29-reference.json` | Facts of HL7 v2.9 that the tool adds: the type of each code table it shows, the table of each component, short lists of common codes for some component tables, and the fields that v2.9 withdrew | This project, MPL-2.0. Checked in the HL7 v2.9 chapters 2A and 2C and the segment attribute tables; the meanings are in our own words |
+| `hl7-terminology-codes.json` | Made by `../../scripts/build-terminology.mjs`. `counts`: the number of codes of each table in `hl7-terminology.json`. `codes`: every code of the HL7 tables that get the "not in table" hint. It is small and part of the page | HL7 Terminology (THO) 7.5.0, © 1989+ Health Level Seven International, CC0 1.0 ([NOTICE](../../../../NOTICE), https://terminology.hl7.org/license.html) |
+| `hl7-terminology.json` | Made by the same script. The codes and English displays of the tables that the tool shows and THO has (HL7, user-defined and HL7-EXT tables; never External). The web page loads it as a second file of the page, from the same site, the first time a user opens a full list | HL7 Terminology (THO) 7.5.0, © 1989+ Health Level Seven International, CC0 1.0 ([NOTICE](../../../../NOTICE), https://terminology.hl7.org/license.html) |
 
 `hl7-fields.json` follows HL7 v2.9. Older versions (2.3 to 2.8.2) use the
 same field numbers, but some fields have other names, data types or
@@ -17,7 +19,7 @@ differences. It is empty in this edition, so the tool shows the v2.9 facts
 for every version and says so on the page.
 
 The explanations are not copied from the HL7 standard. Code values for HL7
-tables come from HL7 Terminology (THO), which is CC0.
+tables come from HL7 Terminology (THO), which is CC0. This material derives from the HL7 Terminology (THO). THO is copyright ©1989+ Health Level Seven International and is made available under the CC0 designation. For more licensing information see: https://terminology.hl7.org/license.html
 
 Each code value in `values` has `code`, `en` and `ar`, and two optional
 version keys:
@@ -117,6 +119,49 @@ field and a component with the same table show the same list, for example
 `EVN-1` and `MSH-9.2` (table 0003). `getTableDoc()`, `partTable()`,
 `codeHint()` and `fieldCodeHints()` in `../tables.ts` read the file, and
 `../../test/tables.test.ts` checks it.
+
+## Full lists from HL7 Terminology
+
+HL7 Terminology (THO) is the current set of code lists of HL7. It has one
+list per v2 table for all v2 versions, so a list can hold codes that are
+not in v2.9 or not in an older version. `../../scripts/build-terminology.mjs`
+makes `hl7-terminology-codes.json` and `hl7-terminology.json` from the THO
+package. It uses only the code and the display of each code. The displays
+stay in English, as THO gives them; the script only removes extra spaces
+and line breaks, and the note about the status of a code at the end of a
+few displays (the tool shows no code status). The codes of each table are
+sorted by code, with numbers in number order (A2 before A10).
+
+The script takes every table in `v29-reference.json` of type `HL7`, `User`
+or `HL7-EXT` that has a THO list. It skips a list whose copyright line is
+not the usual THO line, and says so. Table 0005 is skipped this way.
+
+`HINT_TABLES` in the script lists the HL7 tables whose THO list holds every
+code of the v2.9 table. Each one was checked against the HL7 v2.9 standard
+text (chapter 2C). For these tables `codeHint()` uses the THO list. A code
+that is not in the THO list is then not in the v2.9 table either, so the
+hint "not in HL7 table ... (v2.9)" stays true. Other HL7 tables keep the
+older rule: a hint only when the short list has `complete: true`.
+
+`codeHint()` gives no "not in table" hint:
+
+- for a table that is not an HL7 table (user-defined, HL7-EXT or
+  External),
+- for an empty value or `""`,
+- when the coding system is filled and is not the HL7 name of the table.
+  The coding system is component 3 of a CWE, CNE or CE value, or
+  sub-component 3 of such a value inside a component (`codingSystemOf()`
+  in `../tables.ts`). The HL7 name is `HL7` and the table number, for
+  example `HL70487`,
+- for a code that starts with `Z` in the tables 0003 (event type) and 0076
+  (message type), because these codes are for local use.
+
+`terminology.ts` reads both files: `fullListSize()`, `hintCodes()` and
+`loadFullList()`. `loadFullList()` loads `hl7-terminology.json` with a
+dynamic `import()`, so the web page gets it as a second file only when a
+user opens a full list. `../../test/terminology.test.ts` checks both
+files. How to rebuild them: "Code tables" in
+[docs/development.md](../../../../docs/development.md).
 
 HL7® is the registered trademark of Health Level Seven International and the
 use does not constitute endorsement by HL7.

@@ -31,8 +31,17 @@ test('no request leaves the page, while every control is used', async ({ page, c
   await (await chooser).setFiles({ name: 'made-up.hl7', mimeType: 'text/plain', buffer: Buffer.from(sampleText('oru-r01')) });
   await expect(page.locator('.mv-row')).toHaveCount(6);
 
-  // Every sample.
+  // Every sample, then the v2.9 registration again (it has PID-5).
   for (const id of Object.keys(en.samples as Record<string, string>)) await loadSample(page, id);
+  await loadSample(page, 'v29-adt-a04');
+
+  // A full code list: the page loads its second script file, from the same site.
+  await page.locator('.mv [data-k="0:9:1:2"]').click();
+  await page.locator('aside.explain .full-codes button.full-toggle').click();
+  const filter = page.getByRole('searchbox', { name: en.fullFilter });
+  await filter.fill('A0');
+  await filter.fill('');
+  await expect(page.locator('aside.explain table.full-table tbody tr').first()).toBeVisible();
 
   // Version choice, panel, copy buttons, parts toggles, search.
   await page.locator('#explain-as').selectOption('2.3');
@@ -76,4 +85,6 @@ test('no request leaves the page, while every control is used', async ({ page, c
     expect(new URL(r.url()).pathname, r.url()).toMatch(/^\/tools\/message-explainer\//);
   }
   expect(requests.length).toBeGreaterThan(0);
+  // The full lists came as one file of the page (the page and the context may both report it).
+  expect(new Set(requests.filter((r) => /\/assets\/hl7-terminology-[\w-]+\.js$/.test(r.url()))).size).toBe(1);
 });

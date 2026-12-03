@@ -1,0 +1,197 @@
+{
+  "segment": "NTE",
+  "title": {
+    "en": "Notes and Comments",
+    "ar": "الملاحظات والتعليقات"
+  },
+  "summary": {
+    "en": "A free-text note or comment for the segment just before it, such as an order, a result or the patient.",
+    "ar": "ملاحظة أو تعليق بنص حر يخص المقطع الذي قبله مباشرة، مثل طلب أو نتيجة أو المريض."
+  },
+  "details": {
+    "en": "NTE can follow many segments, and it can repeat. Its meaning comes from its place: after OBR it is a note on the order, after OBX a note on that result, after PID a note on the patient. NTE-3 holds the text. HL7 v2.9 says not to send empty NTE segments as blank lines; the formatting commands of the FT data type can make line breaks.",
+    "ar": "يمكن أن يأتي NTE بعد مقاطع كثيرة، ويمكن أن يتكرر. ويأخذ معناه من مكانه: بعد OBR يكون ملاحظة على الطلب، وبعد OBX ملاحظة على تلك النتيجة، وبعد PID ملاحظة على المريض. ويحمل NTE-3 النص. ويقول HL7 v2.9 ألّا تُرسَل مقاطع NTE فارغة لتكون أسطرًا فارغة، فأوامر التنسيق في نوع البيانات FT تستطيع إضافة فواصل الأسطر."
+  },
+  "keyFields": [
+    "NTE-1",
+    "NTE-2",
+    "NTE-3",
+    "NTE-4"
+  ],
+  "fields": {
+    "NTE-1": {
+      "nameAr": "الرقم التسلسلي - NTE",
+      "usage": "common",
+      "summary": {
+        "en": "The number of this NTE, when a message has more than one NTE segment.",
+        "ar": "رقم هذا المقطع NTE، عندما تحوي الرسالة أكثر من مقطع NTE."
+      },
+      "details": {
+        "en": "Optional. SI (sequence ID): a whole number of 0 or more. The message definition says how the NTE segments are numbered.",
+        "ar": "اختياري. نوع البيانات SI (معرّف التسلسل): عدد صحيح يساوي 0 أو أكثر. وتحدد مواصفات الرسالة طريقة ترقيم مقاطع NTE."
+      },
+      "tip": {
+        "en": "Do not use NTE-1 to find a note again. The same note can get another number in the next message.",
+        "ar": "لا تستخدم NTE-1 للعثور على ملاحظة مرة أخرى، فقد تأخذ الملاحظة نفسها رقمًا آخر في الرسالة التالية."
+      },
+      "example": "1"
+    },
+    "NTE-2": {
+      "nameAr": "مصدر التعليق",
+      "usage": "sometimes",
+      "summary": {
+        "en": "Who wrote the comment: the filler (for example the lab), the placer (the orderer), or another system.",
+        "ar": "من كتب التعليق: الجهة المنفِّذة (مثل المختبر)، أو الجهة الطالبة، أو نظام آخر."
+      },
+      "details": {
+        "en": "Codes from HL7 table 0105: L the filler, P the placer and O another system. HL7 v2.9 allows local codes in this table.",
+        "ar": "رموز من جدول HL7 رقم 0105: L الجهة المنفِّذة، وP الجهة الطالبة، وO نظام آخر. ويسمح HL7 v2.9 بإضافة رموز محلية إلى هذا الجدول."
+      },
+      "example": "L",
+      "table": "0105",
+      "values": [
+        {
+          "code": "L",
+          "en": "Filler (the department that does the work, such as the lab)",
+          "ar": "الجهة المنفِّذة (القسم الذي ينفّذ العمل، مثل المختبر)"
+        },
+        {
+          "code": "P",
+          "en": "Placer (the orderer)",
+          "ar": "الجهة الطالبة"
+        },
+        {
+          "code": "O",
+          "en": "Another system",
+          "ar": "نظام آخر"
+        }
+      ]
+    },
+    "NTE-3": {
+      "nameAr": "التعليق",
+      "usage": "common",
+      "summary": {
+        "en": "The text of the note or comment.",
+        "ar": "نص الملاحظة أو التعليق."
+      },
+      "details": {
+        "en": "FT (formatted text) data type: it can hold formatting commands, such as \\.br\\ for a new line. The field can repeat. When NTE-9 has a coded comment, NTE-3 must also hold a readable version of it.",
+        "ar": "نوع البيانات FT (نص منسَّق): يمكن أن يحمل أوامر تنسيق، مثل \\.br\\ لبدء سطر جديد. ويمكن أن يتكرر الحقل. وإذا حمل NTE-9 تعليقًا مرمّزًا، فيجب أن يحمل NTE-3 أيضًا نسخة مقروءة منه."
+      },
+      "tip": {
+        "en": "Notes often carry important remarks, such as how a sample was taken. Check that the receiving system shows them to users, not only stores them.",
+        "ar": "تحمل الملاحظات غالبًا معلومات مهمة، مثل طريقة أخذ العيّنة. فتأكد أن النظام المستقبِل يعرضها للمستخدمين، ولا يكتفي بحفظها."
+      },
+      "example": "Made-up note for testing only."
+    },
+    "NTE-4": {
+      "nameAr": "نوع التعليق",
+      "usage": "sometimes",
+      "summary": {
+        "en": "The kind of note, such as patient instructions, a reason or a remark.",
+        "ar": "نوع الملاحظة، مثل تعليمات للمريض أو سبب أو ملاحظة عامة."
+      },
+      "details": {
+        "en": "Coded field: code ^ text ^ coding system, for example RE^Remark^HL70364. Table 0364 is user-defined: HL7 suggests the codes listed here, and sites may add their own. Each kind of note can go in its own NTE.",
+        "ar": "حقل مرمّز: الرمز ^ النص ^ نظام الترميز، مثل RE^Remark^HL70364. وجدول الرموز 0364 يحدده المستخدم: يقترح HL7 الرموز المذكورة هنا، ويمكن لكل موقع إضافة رموزه. ويمكن أن يأتي كل نوع من الملاحظات في مقطع NTE خاص به."
+      },
+      "example": "RE^Remark^HL70364",
+      "table": "0364",
+      "values": [
+        {
+          "code": "PI",
+          "en": "Patient instructions",
+          "ar": "تعليمات للمريض"
+        },
+        {
+          "code": "AI",
+          "en": "Ancillary instructions (for the department that does the work)",
+          "ar": "تعليمات للقسم المنفِّذ"
+        },
+        {
+          "code": "GI",
+          "en": "General instructions",
+          "ar": "تعليمات عامة"
+        },
+        {
+          "code": "1R",
+          "en": "Primary reason",
+          "ar": "السبب الرئيسي"
+        },
+        {
+          "code": "2R",
+          "en": "Secondary reason",
+          "ar": "سبب ثانوي"
+        },
+        {
+          "code": "GR",
+          "en": "General reason",
+          "ar": "سبب عام"
+        },
+        {
+          "code": "RE",
+          "en": "Remark",
+          "ar": "ملاحظة"
+        },
+        {
+          "code": "DR",
+          "en": "Reason for a duplicate or an interaction",
+          "ar": "سبب التكرار أو التداخل"
+        }
+      ]
+    },
+    "NTE-5": {
+      "nameAr": "مُدخِل التعليق",
+      "usage": "rare",
+      "summary": {
+        "en": "The person who typed the comment into the system.",
+        "ar": "الشخص الذي أدخل التعليق في النظام."
+      },
+      "details": {
+        "en": "XCN data type: ID ^ family name ^ given name. By local agreement, the ID or the name can be left out.",
+        "ar": "نوع البيانات XCN: المعرّف ^ اسم العائلة ^ الاسم الأول. ويمكن، باتفاق محلي، ترك المعرّف أو الاسم."
+      },
+      "example": "D1001^DOCTOR^DEMO"
+    },
+    "NTE-6": {
+      "nameAr": "تاريخ ووقت الإدخال",
+      "usage": "rare",
+      "summary": {
+        "en": "When the comment was typed into the system.",
+        "ar": "متى أُدخل التعليق في النظام."
+      },
+      "example": "20261203091500"
+    },
+    "NTE-7": {
+      "nameAr": "تاريخ بدء السريان",
+      "usage": "rare",
+      "summary": {
+        "en": "The date from which the comment applies.",
+        "ar": "التاريخ الذي يبدأ منه سريان التعليق."
+      },
+      "example": "20261203"
+    },
+    "NTE-8": {
+      "nameAr": "تاريخ انتهاء السريان",
+      "usage": "rare",
+      "summary": {
+        "en": "The date when the comment stops applying.",
+        "ar": "التاريخ الذي ينتهي فيه سريان التعليق."
+      },
+      "example": "20261231"
+    },
+    "NTE-9": {
+      "nameAr": "التعليق المرمّز",
+      "usage": "rare",
+      "summary": {
+        "en": "The comment as a code, for systems that use coded comments. It can repeat.",
+        "ar": "التعليق على شكل رمز، للأنظمة التي تستخدم التعليقات المرمّزة. ويمكن أن يتكرر."
+      },
+      "details": {
+        "en": "When this field has a code, NTE-3 must also hold the comment as readable text. HL7 v2.9 lists no codes for its table 0611.",
+        "ar": "إذا حمل هذا الحقل رمزًا، فيجب أن يحمل NTE-3 التعليق أيضًا نصًا مقروءًا. ولا يذكر HL7 v2.9 أي رموز لجدوله 0611."
+      },
+      "example": "N01^Made-up coded note^L"
+    }
+  }
+}

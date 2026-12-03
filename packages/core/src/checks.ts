@@ -208,7 +208,22 @@ export interface CheckResult {
 }
 
 /** The segments the tool explains, and so checks field by field. */
-const EXPLAINED: ReadonlySet<string> = new Set(['MSH', 'EVN', 'PID', 'PV1', 'NK1', 'ORC', 'OBR', 'OBX', 'AL1', 'DG1']);
+const EXPLAINED: ReadonlySet<string> = new Set([
+  'MSH',
+  'EVN',
+  'PID',
+  'PV1',
+  'NK1',
+  'ORC',
+  'OBR',
+  'OBX',
+  'AL1',
+  'DG1',
+  'MSA',
+  'NTE',
+  'SPM',
+  'TQ1',
+]);
 
 /** Real HL7 versions older than 2.3 (HL7 table 0104). */
 const OLDER: ReadonlySet<string> = new Set(['2.0', '2.0D', '2.1', '2.2']);
@@ -510,14 +525,15 @@ function segmentDocs(cache: Map<string, FieldDoc[]>, segment: string, version: s
  *
  * C1 and C2 look at the codes in the segments the tool explains, with the
  * HL7 v2.9 code tables: C1 a country code with two letters (table 0399),
- * C2 a code that is not in a small HL7 table whose codes the tool all knows.
- * Both are notes.
+ * C2 a code that is not in an HL7 table whose codes the tool all knows
+ * (see codeHint in tables.ts). Both are notes.
  *
  * The field checks (F, D and the formatting part of S6) run only when the
  * tool has the field facts of the version (see hasFieldFacts), and only for
  * the segments the tool explains: MSH, EVN, PID, PV1, NK1, ORC, OBR, OBX,
- * AL1 and DG1. For another version they are skipped, and the other checks
- * still run with the rules of the version. Without the field history, the
+ * AL1, DG1, MSA, NTE, SPM and TQ1. For another version they are skipped,
+ * and the other checks still run with the rules of the version. Without
+ * the field history, the
  * field facts of v2.9 come from the field list, which does not say whether
  * a field is withdrawn, not used or kept for backward compatibility: F3, F4
  * and F5 are then skipped. Never throws.

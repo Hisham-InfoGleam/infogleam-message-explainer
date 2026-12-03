@@ -30,8 +30,10 @@ export { DOCUMENTED_SEGMENTS, getFieldDoc, getSegmentDoc } from './dictionary.js
 export type { CodeValue, FieldDoc, LocalText, SegmentDoc, Usage } from './dictionary.js';
 export { dataTypeKind, getComponentDoc, getDataTypeDoc, MISSING_DATA_TYPES, obxValueType, partNamesType } from './datatypes.js';
 export type { ComponentDoc, DataTypeDoc, DataTypeKind, PartNames, SegmentRef } from './datatypes.js';
-export { codeHint, COUNTRY_TABLE, fieldCodeHints, getTableDoc, partTable, TABLE_TYPES } from './tables.js';
+export { codeHint, codingSystemOf, COUNTRY_TABLE, fieldCodeHints, getTableDoc, partTable, TABLE_TYPES } from './tables.js';
 export type { CodeHint, CodeHintAt, TableDoc, TableType } from './tables.js';
+export { fullListSize, hintCodes, loadFullList, TERMINOLOGY_SOURCE } from './terminology.js';
+export type { FullCode } from './terminology.js';
 export {
   getFieldHistory,
   getFieldVersion,

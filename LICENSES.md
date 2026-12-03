@@ -10,6 +10,7 @@ This project uses different licenses for different parts.
 | `packages/core/src/dictionary/hl7-datatypes.json` (HL7 component names, data types and repeat rules) | Apache License 2.0, © HL7 International. Taken from the HL7 Version 2 to FHIR project. See [NOTICE](NOTICE). | [packages/core/src/dictionary/LICENSE-Apache-2.0.txt](packages/core/src/dictionary/LICENSE-Apache-2.0.txt) |
 | `packages/core/src/dictionary/explanations` (our own explanations, English and Arabic) | MPL-2.0 (same as core) | [packages/core/LICENSE](packages/core/LICENSE) |
 | `packages/core/src/dictionary/v29-reference.json` (HL7 v2.9 table types, component tables, short code lists and withdrawn fields, in our own words) | MPL-2.0 (same as core) | [packages/core/LICENSE](packages/core/LICENSE) |
+| `packages/core/src/dictionary/hl7-terminology-codes.json` and `packages/core/src/dictionary/hl7-terminology.json` (codes of HL7 tables and their English displays, made by `packages/core/scripts/build-terminology.mjs`) | CC0 1.0, from HL7 Terminology (THO) 7.5.0. THO is © 1989+ Health Level Seven International and is made available under CC0. See [NOTICE](NOTICE) and https://terminology.hl7.org/license.html. | — |
 | HL7 code values (for example the codes for sex or patient class) inside the explanations | CC0 1.0, from HL7 Terminology (THO) | — |
 | `samples` | MPL-2.0 (same as core) | [packages/core/LICENSE](packages/core/LICENSE) |
 | `docs` and the root project files | MPL-2.0 (same as core), unless a file says otherwise | [packages/core/LICENSE](packages/core/LICENSE) |

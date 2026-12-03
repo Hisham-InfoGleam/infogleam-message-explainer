@@ -1,0 +1,609 @@
+{
+  "segment": "SPM",
+  "title": {
+    "en": "Specimen",
+    "ar": "العيّنة"
+  },
+  "summary": {
+    "en": "Describes one specimen: what it is, how and when it was collected, its condition and its IDs.",
+    "ar": "يصف عيّنة واحدة: ما هي، وكيف ومتى جُمعت، وحالتها، ومعرّفاتها."
+  },
+  "details": {
+    "en": "SPM describes the specimen itself, while OBR holds the order and SAC the container. In OML^O21 lab orders and ORU^R01 results it comes after the OBR and its OBX segments. It can repeat, one SPM for each specimen, and OBX segments can follow it with observations about the specimen.",
+    "ar": "يصف SPM العيّنة نفسها، بينما يحمل OBR الطلب ويحمل SAC الحاوية. وفي رسائل طلبات المختبر OML^O21 ورسائل النتائج ORU^R01 يأتي بعد OBR ومقاطع OBX التابعة له. ويمكن أن يتكرر، بمقطع SPM لكل عيّنة، وقد تليه مقاطع OBX بملاحظات عن العيّنة."
+  },
+  "keyFields": [
+    "SPM-2",
+    "SPM-4",
+    "SPM-17",
+    "SPM-18",
+    "SPM-21"
+  ],
+  "fields": {
+    "SPM-1": {
+      "nameAr": "الرقم التسلسلي - SPM",
+      "usage": "common",
+      "summary": {
+        "en": "The sequence number of this SPM. It tells the SPM segments apart when the message has more than one.",
+        "ar": "الرقم التسلسلي لهذا المقطع SPM. وهو يميّز مقاطع SPM بعضها من بعض عندما تحوي الرسالة أكثر من مقطع."
+      },
+      "details": {
+        "en": "SI (sequence ID) data type: a whole number of 0 or more.",
+        "ar": "نوع البيانات SI (معرّف التسلسل): عدد صحيح يساوي 0 أو أكثر."
+      },
+      "example": "1"
+    },
+    "SPM-2": {
+      "nameAr": "معرّف العيّنة",
+      "usage": "common",
+      "summary": {
+        "en": "The unique ID of the specimen, from the ordering system, the performing lab, or both.",
+        "ar": "المعرّف الفريد للعيّنة، لدى نظام الطلبات، أو المختبر المنفِّذ، أو كليهما."
+      },
+      "details": {
+        "en": "EIP data type: component 1 is the placer's ID and component 2 the filler's ID, each as ID & namespace. It may be empty when no unique ID exists yet; the filler then gives one.",
+        "ar": "نوع البيانات EIP: المكوّن 1 معرّف الجهة الطالبة، والمكوّن 2 معرّف الجهة المنفِّذة، وكل منهما بالصيغة المعرّف & النطاق. وقد يكون فارغًا إذا لم يوجد معرّف فريد بعد، فتعطيه الجهة المنفِّذة معرّفًا."
+      },
+      "example": "SP0001&DEMO_APP^SF0001&DEMO_LAB"
+    },
+    "SPM-3": {
+      "nameAr": "معرّفات العيّنات الأصل",
+      "usage": "rare",
+      "summary": {
+        "en": "The IDs of the specimen or specimens that this specimen came from.",
+        "ar": "معرّفات العيّنة أو العيّنات التي أُخذت منها هذه العيّنة."
+      },
+      "details": {
+        "en": "When it repeats for a pooled specimen, SPM-11 should be L (pool).",
+        "ar": "عندما يتكرر لعيّنة مجمّعة، ينبغي أن يكون SPM-11 هو L (تجميع)."
+      },
+      "example": "SP0001&DEMO_APP"
+    },
+    "SPM-4": {
+      "nameAr": "نوع العيّنة",
+      "usage": "common",
+      "summary": {
+        "en": "What the specimen is, for example whole blood, serum or urine.",
+        "ar": "ما هي العيّنة، مثل الدم الكامل أو المصل أو البول."
+      },
+      "details": {
+        "en": "Required. Coded field: code ^ text ^ coding system. HL7 table 0487 is one valid source; a national coding system such as SNOMED CT can be used instead.",
+        "ar": "مطلوب. حقل مرمّز: الرمز ^ النص ^ نظام الترميز. وجدول HL7 رقم 0487 مصدر صحيح للرموز، ويمكن بدلًا منه استخدام نظام ترميز وطني مثل SNOMED CT."
+      },
+      "tip": {
+        "en": "Always fill component 3 with the coding system, for example HL70487, so the receiver knows where the code comes from.",
+        "ar": "املأ دائمًا المكوّن 3 باسم نظام الترميز، مثل HL70487، ليعرف المستقبِل مصدر الرمز."
+      },
+      "example": "BLD^Whole blood^HL70487",
+      "table": "0487",
+      "values": [
+        {
+          "code": "BLD",
+          "en": "Whole blood",
+          "ar": "دم كامل"
+        },
+        {
+          "code": "SER",
+          "en": "Serum",
+          "ar": "مصل"
+        },
+        {
+          "code": "PLAS",
+          "en": "Plasma",
+          "ar": "بلازما"
+        },
+        {
+          "code": "UR",
+          "en": "Urine",
+          "ar": "بول"
+        },
+        {
+          "code": "CSF",
+          "en": "Cerebrospinal fluid",
+          "ar": "السائل الدماغي الشوكي"
+        },
+        {
+          "code": "SPT",
+          "en": "Sputum",
+          "ar": "قشع"
+        },
+        {
+          "code": "STL",
+          "en": "Stool",
+          "ar": "براز"
+        },
+        {
+          "code": "SAL",
+          "en": "Saliva",
+          "ar": "لعاب"
+        },
+        {
+          "code": "TISS",
+          "en": "Tissue",
+          "ar": "نسيج"
+        }
+      ]
+    },
+    "SPM-5": {
+      "nameAr": "مُعدِّل نوع العيّنة",
+      "usage": "rare",
+      "summary": {
+        "en": "Adds detail to the specimen type when its code is not precise enough, for example capillary for venous blood.",
+        "ar": "يضيف تفصيلًا إلى نوع العيّنة عندما لا يكون رمزه دقيقًا بما يكفي، مثل: شعيري للدم الوريدي."
+      },
+      "details": {
+        "en": "Table 0541 is user-defined, and HL7 v2.9 suggests no codes for it.",
+        "ar": "جدول الرموز 0541 يحدده المستخدم، ولا يقترح HL7 v2.9 أي رموز له."
+      },
+      "example": "CAP^Capillary^L",
+      "table": "0541"
+    },
+    "SPM-6": {
+      "nameAr": "المواد المضافة إلى العيّنة",
+      "usage": "sometimes",
+      "summary": {
+        "en": "Additives put in the specimen at or before collection, for example a preservative or an anticoagulant.",
+        "ar": "المواد المضافة إلى العيّنة عند جمعها أو قبله، مثل مادة حافظة أو مانع تخثر."
+      },
+      "details": {
+        "en": "Codes from HL7 table 0371. When no single code fits a mix of additives, repeat the field with one code for each additive.",
+        "ar": "رموز من جدول HL7 رقم 0371. وإذا لم يوجد رمز واحد لمزيج من المواد، فكرر الحقل برمز لكل مادة."
+      },
+      "example": "HEPL^Lithium heparin^HL70371",
+      "table": "0371"
+    },
+    "SPM-7": {
+      "nameAr": "طريقة جمع العيّنة",
+      "usage": "sometimes",
+      "summary": {
+        "en": "How the specimen was collected, for example by venipuncture or with a swab.",
+        "ar": "كيف جُمعت العيّنة، مثل السحب من الوريد أو بمسحة."
+      },
+      "details": {
+        "en": "A national coding system such as SNOMED CT can be used, or HL7 table 0488.",
+        "ar": "يمكن استخدام نظام ترميز وطني مثل SNOMED CT، أو جدول HL7 رقم 0488."
+      },
+      "example": "VENIP^Venipuncture^HL70488",
+      "table": "0488",
+      "values": [
+        {
+          "code": "VENIP",
+          "en": "Venipuncture",
+          "ar": "سحب من الوريد"
+        },
+        {
+          "code": "CAP",
+          "en": "Capillary specimen",
+          "ar": "عيّنة شعيرية"
+        },
+        {
+          "code": "PNA",
+          "en": "Arterial puncture",
+          "ar": "بزل شرياني"
+        },
+        {
+          "code": "BIO",
+          "en": "Biopsy",
+          "ar": "خزعة"
+        },
+        {
+          "code": "FNA",
+          "en": "Fine needle aspiration",
+          "ar": "رشف بإبرة دقيقة"
+        },
+        {
+          "code": "SWA",
+          "en": "Swab",
+          "ar": "مسحة"
+        }
+      ]
+    },
+    "SPM-8": {
+      "nameAr": "موضع مصدر العيّنة",
+      "usage": "sometimes",
+      "summary": {
+        "en": "The body site the specimen came from, for example the liver for a liver biopsy.",
+        "ar": "موضع الجسم الذي جاءت منه العيّنة، مثل الكبد في خزعة الكبد."
+      },
+      "details": {
+        "en": "Its HL7 v2.9 table (0784) lists no codes. A national coding system such as SNOMED CT can be used, or HL7 table 0163 (body site).",
+        "ar": "جدوله في HL7 v2.9 (رقم 0784) لا يذكر أي رموز. ويمكن استخدام نظام ترميز وطني مثل SNOMED CT، أو جدول HL7 رقم 0163 (موضع الجسم)."
+      },
+      "example": "LIV^Liver^L"
+    },
+    "SPM-9": {
+      "nameAr": "مُعدِّل موضع المصدر",
+      "usage": "rare",
+      "summary": {
+        "en": "Adds detail to the source site, for example left for the left radial vein.",
+        "ar": "يضيف تفصيلًا إلى موضع المصدر، مثل: الأيسر للوريد الكعبري الأيسر."
+      },
+      "example": "LT^Left^L",
+      "table": "0542"
+    },
+    "SPM-10": {
+      "nameAr": "موضع جمع العيّنة",
+      "usage": "rare",
+      "summary": {
+        "en": "Where the specimen was taken when it differs from the source site, for example the point where a needle entered.",
+        "ar": "المكان الذي أُخذت منه العيّنة عندما يختلف عن موضع المصدر، مثل نقطة دخول الإبرة."
+      },
+      "example": "ACF^Antecubital fossa^L",
+      "table": "0543"
+    },
+    "SPM-11": {
+      "nameAr": "دور العيّنة",
+      "usage": "sometimes",
+      "summary": {
+        "en": "A special role of the specimen, for example a control sample. Empty means a normal specimen.",
+        "ar": "دور خاص للعيّنة، مثل عيّنة ضبط الجودة. والحقل الفارغ يعني عيّنة عادية."
+      },
+      "details": {
+        "en": "Codes from user-defined table 0369. For G (group), SPM-13 gives the number of specimens. For L (pool), SPM-3 lists the parent specimens.",
+        "ar": "رموز من الجدول 0369 الذي يحدده المستخدم. ومع G (مجموعة) يذكر SPM-13 عدد العيّنات. ومع L (تجميع) يذكر SPM-3 العيّنات الأصل."
+      },
+      "example": "P^Patient^HL70369",
+      "table": "0369"
+    },
+    "SPM-12": {
+      "nameAr": "كمية العيّنة المجموعة",
+      "usage": "rare",
+      "summary": {
+        "en": "The volume or mass of the collected specimen, for example 5 mL.",
+        "ar": "حجم العيّنة المجموعة أو كتلتها، مثل 5 مل."
+      },
+      "details": {
+        "en": "CQ data type: quantity ^ units. HL7 strongly recommends UCUM for the units.",
+        "ar": "نوع البيانات CQ: الكمية ^ الوحدة. ويوصي HL7 بقوة باستخدام UCUM للوحدات."
+      },
+      "example": "5^mL"
+    },
+    "SPM-13": {
+      "nameAr": "عدد العيّنات في المجموعة",
+      "usage": "rare",
+      "summary": {
+        "en": "How many single specimens this specimen stands for. Only used when SPM-11 is G or L.",
+        "ar": "عدد العيّنات المفردة التي تمثلها هذه العيّنة. ولا يُستخدم إلا إذا كان SPM-11 هو G أو L."
+      },
+      "example": "10"
+    },
+    "SPM-14": {
+      "nameAr": "وصف العيّنة",
+      "usage": "rare",
+      "summary": {
+        "en": "Free text with more information about the specimen.",
+        "ar": "نص حر فيه معلومات إضافية عن العيّنة."
+      },
+      "example": "Made-up specimen description"
+    },
+    "SPM-15": {
+      "nameAr": "رمز التعامل مع العيّنة",
+      "usage": "rare",
+      "summary": {
+        "en": "How to handle the specimen from collection until testing, for example keep it refrigerated.",
+        "ar": "كيف يُتعامل مع العيّنة من جمعها حتى فحصها، مثل حفظها مبرّدة."
+      },
+      "details": {
+        "en": "Codes from user-defined table 0376. An empty field says nothing: no special handling can be assumed from it.",
+        "ar": "رموز من الجدول 0376 الذي يحدده المستخدم. والحقل الفارغ لا يعني شيئًا، فلا يُستنتج منه أي تعامل خاص."
+      },
+      "example": "REF^Refrigerated^HL70376",
+      "table": "0376"
+    },
+    "SPM-16": {
+      "nameAr": "رمز خطورة العيّنة",
+      "usage": "rare",
+      "summary": {
+        "en": "Known or suspected hazards of the specimen, for example a very infectious agent.",
+        "ar": "المخاطر المعروفة أو المشتبه بها في العيّنة، مثل عامل شديد العدوى."
+      },
+      "details": {
+        "en": "Codes from user-defined table 0489. Free text without a code goes in component 2, after a ^.",
+        "ar": "رموز من الجدول 0489 الذي يحدده المستخدم. والنص الحر دون رمز يوضع في المكوّن 2، بعد ^."
+      },
+      "example": "BHZ^Biohazard^HL70489",
+      "table": "0489"
+    },
+    "SPM-17": {
+      "nameAr": "تاريخ ووقت جمع العيّنة",
+      "usage": "common",
+      "summary": {
+        "en": "When the specimen was taken. For a collection over a period, the start and the end.",
+        "ar": "متى أُخذت العيّنة. وفي الجمع على مدى فترة: البداية والنهاية."
+      },
+      "details": {
+        "en": "DR data type: start ^ end. For a single moment, only the start is filled. A range is for collections over time, for example 24-hour urine.",
+        "ar": "نوع البيانات DR: البداية ^ النهاية. وللحظة واحدة تُملأ البداية فقط. والمدى للجمع على مدى فترة، مثل بول 24 ساعة."
+      },
+      "example": "20261203091500"
+    },
+    "SPM-18": {
+      "nameAr": "تاريخ ووقت استلام العيّنة",
+      "usage": "common",
+      "summary": {
+        "en": "When the specimen arrived at the lab or other testing service.",
+        "ar": "متى وصلت العيّنة إلى المختبر أو الجهة التي تفحصها."
+      },
+      "details": {
+        "en": "It may match the time the specimen was logged in. It is not the collection time, which is in SPM-17.",
+        "ar": "قد يطابق وقت تسجيل العيّنة في النظام. وهو ليس وقت الجمع، الذي يأتي في SPM-17."
+      },
+      "example": "20261203100000"
+    },
+    "SPM-19": {
+      "nameAr": "تاريخ ووقت انتهاء صلاحية العيّنة",
+      "usage": "rare",
+      "summary": {
+        "en": "After this time the specimen can no longer be used for the ordered purpose.",
+        "ar": "بعد هذا الوقت لا يمكن استخدام العيّنة للغرض المطلوب."
+      },
+      "example": "20261206091500"
+    },
+    "SPM-20": {
+      "nameAr": "توفر العيّنة",
+      "usage": "rare",
+      "summary": {
+        "en": "Y if the specimen is still available for testing, N if not.",
+        "ar": "Y إذا كانت العيّنة ما زالت متوفرة للفحص، وN إذا لم تكن."
+      },
+      "example": "Y",
+      "table": "0136",
+      "values": [
+        {
+          "code": "Y",
+          "en": "Yes",
+          "ar": "نعم"
+        },
+        {
+          "code": "N",
+          "en": "No",
+          "ar": "لا"
+        }
+      ]
+    },
+    "SPM-21": {
+      "nameAr": "سبب رفض العيّنة",
+      "usage": "sometimes",
+      "summary": {
+        "en": "Why the specimen was rejected for the test, for example hemolysis or not enough specimen.",
+        "ar": "لماذا رُفضت العيّنة للفحص، مثل انحلال الدم أو عدم كفاية العيّنة."
+      },
+      "details": {
+        "en": "Codes from HL7 table 0490, for example EX (expired), QS (quantity not sufficient) and RH (hemolysis). It can repeat.",
+        "ar": "رموز من جدول HL7 رقم 0490، مثل EX (منتهية الصلاحية)، وQS (كمية غير كافية)، وRH (انحلال الدم). ويمكن أن يتكرر."
+      },
+      "example": "RH^Hemolysis^HL70490",
+      "table": "0490"
+    },
+    "SPM-22": {
+      "nameAr": "جودة العيّنة",
+      "usage": "rare",
+      "summary": {
+        "en": "How good the specimen is when it arrives. The filler fills it.",
+        "ar": "مدى جودة العيّنة عند وصولها. وتملؤه الجهة المنفِّذة."
+      },
+      "example": "G^Good^HL70491",
+      "table": "0491",
+      "values": [
+        {
+          "code": "E",
+          "en": "Excellent",
+          "ar": "ممتازة"
+        },
+        {
+          "code": "G",
+          "en": "Good",
+          "ar": "جيدة"
+        },
+        {
+          "code": "F",
+          "en": "Fair",
+          "ar": "مقبولة"
+        },
+        {
+          "code": "P",
+          "en": "Poor",
+          "ar": "ضعيفة"
+        }
+      ]
+    },
+    "SPM-23": {
+      "nameAr": "ملاءمة العيّنة",
+      "usage": "rare",
+      "summary": {
+        "en": "How suitable the specimen is for the planned test, as judged by the filler.",
+        "ar": "مدى ملاءمة العيّنة للفحص المخطط له، بحسب تقدير الجهة المنفِّذة."
+      },
+      "example": "A^Appropriate^HL70492",
+      "table": "0492",
+      "values": [
+        {
+          "code": "P",
+          "en": "Preferred",
+          "ar": "مفضَّلة"
+        },
+        {
+          "code": "A",
+          "en": "Appropriate",
+          "ar": "مناسبة"
+        },
+        {
+          "code": "I",
+          "en": "Inappropriate",
+          "ar": "غير مناسبة"
+        }
+      ]
+    },
+    "SPM-24": {
+      "nameAr": "حالة العيّنة",
+      "usage": "rare",
+      "summary": {
+        "en": "The state of the specimen, for example clotted, frozen or hemolyzed.",
+        "ar": "حالة العيّنة، مثل متخثّرة أو مجمّدة أو منحلّة الدم."
+      },
+      "example": "FROZ^Frozen^HL70493",
+      "table": "0493"
+    },
+    "SPM-25": {
+      "nameAr": "الكمية الحالية من العيّنة",
+      "usage": "rare",
+      "summary": {
+        "en": "How much of the specimen is left now for more testing.",
+        "ar": "الكمية المتبقية الآن من العيّنة لمزيد من الفحوص."
+      },
+      "example": "2^mL"
+    },
+    "SPM-26": {
+      "nameAr": "عدد حاويات العيّنة",
+      "usage": "rare",
+      "summary": {
+        "en": "How many containers hold this specimen. It helps to check what arrived.",
+        "ar": "عدد الحاويات التي تحمل هذه العيّنة. ويساعد على التحقق مما وصل."
+      },
+      "example": "1"
+    },
+    "SPM-27": {
+      "nameAr": "نوع الحاوية",
+      "usage": "rare",
+      "summary": {
+        "en": "The container that holds or carries the specimen, for example a tube or a cup.",
+        "ar": "الحاوية التي تحمل العيّنة أو تنقلها، مثل أنبوب أو كوب."
+      },
+      "details": {
+        "en": "Its HL7 v2.9 table (0785) lists no codes. The size and other facts of the container go in the SAC segment.",
+        "ar": "جدوله في HL7 v2.9 (رقم 0785) لا يذكر أي رموز. ويأتي حجم الحاوية وتفاصيلها الأخرى في المقطع SAC."
+      },
+      "example": "TUBE^Tube^L"
+    },
+    "SPM-28": {
+      "nameAr": "حالة الحاوية",
+      "usage": "rare",
+      "summary": {
+        "en": "The state of the container at receipt, for example a broken seal or a leak.",
+        "ar": "حالة الحاوية عند الاستلام، مثل ختم مكسور أو تسرّب."
+      },
+      "details": {
+        "en": "Used when specimens move from lab to lab and the chain of custody must be recorded.",
+        "ar": "يُستخدم عندما تنتقل العيّنات من مختبر إلى آخر ويجب تسجيل سلسلة الحيازة."
+      },
+      "example": "SB^Seal broken^HL70544",
+      "table": "0544"
+    },
+    "SPM-29": {
+      "nameAr": "دور العيّنة الفرعية",
+      "usage": "rare",
+      "summary": {
+        "en": "For a child specimen: how it relates to its parent, for example an aliquot.",
+        "ar": "للعيّنة الفرعية: علاقتها بالعيّنة الأصل، مثل جزء مقسوم منها."
+      },
+      "details": {
+        "en": "When this field is filled, SPM-3 must name the parent specimen.",
+        "ar": "إذا مُلئ هذا الحقل، فيجب أن يذكر SPM-3 العيّنة الأصل."
+      },
+      "example": "A^Aliquot^HL70494",
+      "table": "0494",
+      "values": [
+        {
+          "code": "A",
+          "en": "Aliquot (a portion of the parent)",
+          "ar": "جزء مقسوم من العيّنة الأصل"
+        },
+        {
+          "code": "C",
+          "en": "Component",
+          "ar": "مكوِّن"
+        },
+        {
+          "code": "M",
+          "en": "Modified from the original specimen",
+          "ar": "معدَّلة عن العيّنة الأصلية"
+        }
+      ]
+    },
+    "SPM-30": {
+      "nameAr": "رقم الإدخال (Accession)",
+      "usage": "sometimes",
+      "summary": {
+        "en": "Accession numbers that systems gave the specimen during collection, transport or testing.",
+        "ar": "أرقام الإدخال (Accession) التي أعطتها الأنظمة للعيّنة أثناء جمعها أو نقلها أو فحصها."
+      },
+      "details": {
+        "en": "An accession ID may not point to one single specimen, and it may be reused over time. Best practice is a globally unique ID, with the assigning facility.",
+        "ar": "قد لا يشير رقم الإدخال إلى عيّنة واحدة بعينها، وقد يُعاد استخدامه مع الوقت. والأفضل معرّف فريد عالميًا، مع الجهة التي أعطته."
+      },
+      "example": "ACC0001^^^DEMOLAB"
+    },
+    "SPM-31": {
+      "nameAr": "معرّف آخر للعيّنة",
+      "usage": "rare",
+      "summary": {
+        "en": "Other IDs that other systems gave the specimen, in addition to SPM-2.",
+        "ar": "معرّفات أخرى أعطتها أنظمة أخرى للعيّنة، إضافة إلى SPM-2."
+      },
+      "example": "OTH0001^^^DEMOLAB"
+    },
+    "SPM-32": {
+      "nameAr": "معرّف الشحنة",
+      "usage": "rare",
+      "summary": {
+        "en": "The shipment ID from the transport provider, to match the parcel with its electronic list.",
+        "ar": "معرّف الشحنة لدى جهة النقل، لمطابقة الطرد مع قائمته الإلكترونية."
+      },
+      "example": "SHIP0001^DEMO_CARRIER"
+    },
+    "SPM-33": {
+      "nameAr": "تاريخ ووقت بدء الزراعة",
+      "usage": "rare",
+      "summary": {
+        "en": "When the specimen was put on growth media for a microbiology culture.",
+        "ar": "متى وُضعت العيّنة على أوساط النمو لزراعة جرثومية."
+      },
+      "example": "20261203110000"
+    },
+    "SPM-34": {
+      "nameAr": "تاريخ ووقت انتهاء الزراعة",
+      "usage": "rare",
+      "summary": {
+        "en": "When all work on the culture was done. No more updates will follow.",
+        "ar": "متى انتهى كل العمل على الزراعة. ولن تأتي بعده تحديثات أخرى."
+      },
+      "example": "20261205110000"
+    },
+    "SPM-35": {
+      "nameAr": "رمز الإجراء",
+      "usage": "rare",
+      "summary": {
+        "en": "What to do with this specimen record: add, delete, update or no change.",
+        "ar": "ما يجب فعله بسجل العيّنة هذا: إضافة أو حذف أو تحديث أو لا تغيير."
+      },
+      "details": {
+        "en": "Used only when SPM-2 or SPM-31 has an ID.",
+        "ar": "لا يُستخدم إلا إذا حمل SPM-2 أو SPM-31 معرّفًا."
+      },
+      "example": "A",
+      "table": "0206",
+      "values": [
+        {
+          "code": "A",
+          "en": "Add/Insert",
+          "ar": "إضافة أو إدراج"
+        },
+        {
+          "code": "D",
+          "en": "Delete",
+          "ar": "حذف"
+        },
+        {
+          "code": "U",
+          "en": "Update",
+          "ar": "تحديث"
+        },
+        {
+          "code": "X",
+          "en": "No Change",
+          "ar": "لا تغيير"
+        }
+      ]
+    }
+  }
+}

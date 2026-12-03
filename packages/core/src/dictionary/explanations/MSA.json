@@ -1,0 +1,170 @@
+{
+  "segment": "MSA",
+  "title": {
+    "en": "Message Acknowledgment",
+    "ar": "إقرار استلام الرسالة"
+  },
+  "summary": {
+    "en": "The answer to a message: was it accepted, and which message does this answer belong to.",
+    "ar": "الرد على رسالة: هل قُبلت، وإلى أي رسالة يعود هذا الرد."
+  },
+  "details": {
+    "en": "MSA appears in acknowledgment messages, such as the general ACK (MSH, MSA and optional ERR segments). MSA-1 gives the result. MSA-2 copies MSH-10 of the message that is answered. When MSA-1 is not AA or CA, ERR segments should explain the problem. In an ACK, MSH-9 has the trigger event of the answered message and the structure ACK, for example ACK^O21^ACK.",
+    "ar": "يظهر المقطع MSA في رسائل الإقرار، مثل رسالة الإقرار العامة ACK (المقاطع MSH وMSA ومقاطع ERR الاختيارية). يحمل MSA-1 النتيجة. وينسخ MSA-2 قيمة MSH-10 من الرسالة التي يُرَدّ عليها. وإذا لم يكن MSA-1 هو AA أو CA، فينبغي أن تشرح مقاطع ERR المشكلة. وفي رسالة ACK يحمل MSH-9 الحدث المُطلِق للرسالة التي يُرَدّ عليها، والبنية ACK، مثل ACK^O21^ACK."
+  },
+  "keyFields": [
+    "MSA-1",
+    "MSA-2",
+    "MSA-4"
+  ],
+  "fields": {
+    "MSA-1": {
+      "nameAr": "رمز الإقرار",
+      "usage": "common",
+      "summary": {
+        "en": "The result: the message was accepted, had an error, or was rejected.",
+        "ar": "النتيجة: قُبلت الرسالة، أو كان فيها خطأ، أو رُفضت."
+      },
+      "details": {
+        "en": "Original mode uses AA (processed), AE (error) and AR (rejected, for example an unsupported message type, or the system is down). In enhanced mode, CA, CE and CR (commit accept, error, reject) confirm receipt; a later application answer uses AA, AE or AR.",
+        "ar": "يستخدم النمط الأصلي AA (عولجت الرسالة)، وAE (خطأ)، وAR (رُفضت، مثلًا لأن نوع الرسالة غير مدعوم أو لأن النظام متوقف). وفي النمط المحسّن تؤكد الرموز CA وCE وCR (قبول الاستلام أو خطؤه أو رفضه) وصول الرسالة، ثم يستخدم إقرار التطبيق اللاحق AA أو AE أو AR."
+      },
+      "tip": {
+        "en": "An AR can mean that the receiver could not process the message for now and may accept it later. When ERR shows a wrong message type or version, fix the message first.",
+        "ar": "قد يعني AR أن المستقبِل لم يستطع معالجة الرسالة الآن، وقد يقبلها لاحقًا. وإذا بيّن المقطع ERR أن نوع الرسالة أو إصدارها غير صحيح، فأصلح الرسالة أولًا."
+      },
+      "example": "AA",
+      "table": "0008",
+      "values": [
+        {
+          "code": "AA",
+          "en": "Accepted (application accept)",
+          "ar": "مقبولة (قبول التطبيق)"
+        },
+        {
+          "code": "AE",
+          "en": "Error (application error)",
+          "ar": "خطأ (خطأ في التطبيق)"
+        },
+        {
+          "code": "AR",
+          "en": "Rejected (application reject)",
+          "ar": "مرفوضة (رفض التطبيق)"
+        },
+        {
+          "code": "CA",
+          "en": "Commit accept: received and safely stored (enhanced mode)",
+          "ar": "قبول الاستلام: وصلت وحُفظت بأمان (النمط المحسّن)"
+        },
+        {
+          "code": "CE",
+          "en": "Commit error (enhanced mode)",
+          "ar": "خطأ في الاستلام (النمط المحسّن)"
+        },
+        {
+          "code": "CR",
+          "en": "Commit reject (enhanced mode)",
+          "ar": "رفض الاستلام (النمط المحسّن)"
+        }
+      ]
+    },
+    "MSA-2": {
+      "nameAr": "معرّف التحكم بالرسالة",
+      "usage": "common",
+      "summary": {
+        "en": "The control ID (MSH-10) of the message that this acknowledgment answers.",
+        "ar": "معرّف التحكم (MSH-10) للرسالة التي يرد عليها هذا الإقرار."
+      },
+      "details": {
+        "en": "The receiver copies MSH-10 of the incoming message here, so the sender can match each answer to its message. The acknowledgment has its own new MSH-10.",
+        "ar": "ينسخ المستقبِل هنا قيمة MSH-10 من الرسالة الواردة، ليطابق المُرسِل كل رد مع رسالته. أما رسالة الإقرار نفسها فلها MSH-10 جديد خاص بها."
+      },
+      "tip": {
+        "en": "Keep the control IDs of sent messages for a while, so a late answer can still be matched. Log answers that match no message.",
+        "ar": "احتفظ بمعرّفات التحكم للرسائل المرسَلة مدةً من الزمن، لتتمكن من مطابقة الرد المتأخر. وسجّل الردود التي لا تطابق أي رسالة."
+      },
+      "example": "MSG29101"
+    },
+    "MSA-3": {
+      "nameAr": "رسالة نصية",
+      "usage": "legacy",
+      "summary": {
+        "en": "In v2.9 this field is withdrawn: only its number stays. Error details go in the ERR segment.",
+        "ar": "في v2.9 هذا الحقل مسحوب: يبقى رقمه فقط. وتوضع تفاصيل الخطأ في المقطع ERR."
+      }
+    },
+    "MSA-4": {
+      "nameAr": "الرقم التسلسلي المتوقع",
+      "usage": "rare",
+      "summary": {
+        "en": "Used only with the sequence number protocol, together with MSH-13 of the answered message.",
+        "ar": "يُستخدم فقط مع بروتوكول الأرقام التسلسلية، مع الحقل MSH-13 في الرسالة التي يُرَدّ عليها."
+      },
+      "details": {
+        "en": "In normal use the receiver repeats the sequence number of the message it accepted. When the sender restarts the link with 0, the receiver answers with the number it expects next, or -1 on a new link.",
+        "ar": "في الاستخدام العادي يكرر المستقبِل الرقم التسلسلي للرسالة التي قبلها. وعندما يعيد المُرسِل بدء الاتصال بالرقم 0، يرد المستقبِل بالرقم الذي يتوقعه تاليًا، أو بالقيمة -1 في اتصال جديد."
+      },
+      "example": "1002"
+    },
+    "MSA-5": {
+      "nameAr": "نوع الإقرار المؤجَّل",
+      "usage": "legacy",
+      "summary": {
+        "en": "In v2.9 this field is withdrawn: only its number stays.",
+        "ar": "في v2.9 هذا الحقل مسحوب: يبقى رقمه فقط."
+      }
+    },
+    "MSA-6": {
+      "nameAr": "حالة الخطأ",
+      "usage": "legacy",
+      "summary": {
+        "en": "In v2.9 this field is withdrawn: only its number stays. Error details go in the ERR segment.",
+        "ar": "في v2.9 هذا الحقل مسحوب: يبقى رقمه فقط. وتوضع تفاصيل الخطأ في المقطع ERR."
+      }
+    },
+    "MSA-7": {
+      "nameAr": "عدد الرسائل المنتظرة",
+      "usage": "rare",
+      "summary": {
+        "en": "How many messages wait in a queue for the other system, which must fetch them with a query.",
+        "ar": "عدد الرسائل المنتظرة في قائمة انتظار للنظام الآخر، والتي عليه أن يجلبها باستعلام."
+      },
+      "details": {
+        "en": "For systems that cannot receive messages they did not ask for. It is the total: 3 low, 1 medium and 1 high priority message give 5.",
+        "ar": "للأنظمة التي لا تستطيع استقبال رسائل لم تطلبها. وهو العدد الكلي: 3 رسائل منخفضة الأولوية ورسالة متوسطة ورسالة عالية تعطي 5."
+      },
+      "example": "5"
+    },
+    "MSA-8": {
+      "nameAr": "أولوية الرسائل المنتظرة",
+      "usage": "rare",
+      "summary": {
+        "en": "The priority of the most important waiting message: H high, M medium or L low.",
+        "ar": "أولوية أهم رسالة منتظرة: H عالية، أو M متوسطة، أو L منخفضة."
+      },
+      "details": {
+        "en": "It tells the other system how soon it should ask for the waiting messages. See MSA-7.",
+        "ar": "يخبر النظام الآخر متى ينبغي أن يطلب الرسائل المنتظرة. انظر MSA-7."
+      },
+      "example": "H",
+      "table": "0520",
+      "values": [
+        {
+          "code": "H",
+          "en": "High",
+          "ar": "عالية"
+        },
+        {
+          "code": "M",
+          "en": "Medium",
+          "ar": "متوسطة"
+        },
+        {
+          "code": "L",
+          "en": "Low",
+          "ar": "منخفضة"
+        }
+      ]
+    }
+  }
+}

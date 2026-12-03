@@ -17,13 +17,17 @@ import { compareVersions } from './version.js';
 import AL1 from './dictionary/explanations/AL1.json' with { type: 'json' };
 import DG1 from './dictionary/explanations/DG1.json' with { type: 'json' };
 import EVN from './dictionary/explanations/EVN.json' with { type: 'json' };
+import MSA from './dictionary/explanations/MSA.json' with { type: 'json' };
 import MSH from './dictionary/explanations/MSH.json' with { type: 'json' };
 import NK1 from './dictionary/explanations/NK1.json' with { type: 'json' };
+import NTE from './dictionary/explanations/NTE.json' with { type: 'json' };
 import OBR from './dictionary/explanations/OBR.json' with { type: 'json' };
 import OBX from './dictionary/explanations/OBX.json' with { type: 'json' };
 import ORC from './dictionary/explanations/ORC.json' with { type: 'json' };
 import PID from './dictionary/explanations/PID.json' with { type: 'json' };
 import PV1 from './dictionary/explanations/PV1.json' with { type: 'json' };
+import SPM from './dictionary/explanations/SPM.json' with { type: 'json' };
+import TQ1 from './dictionary/explanations/TQ1.json' with { type: 'json' };
 
 /** The same text in English and Arabic. */
 export interface LocalText {
@@ -160,7 +164,7 @@ interface RawSegmentText {
 
 const FIELD_LIST: Record<string, { title: string; fields: RawField[] }> = fieldList.segments;
 
-const TEXTS: Record<string, RawSegmentText> = { AL1, DG1, EVN, MSH, NK1, OBR, OBX, ORC, PID, PV1 };
+const TEXTS: Record<string, RawSegmentText> = { AL1, DG1, EVN, MSA, MSH, NK1, NTE, OBR, OBX, ORC, PID, PV1, SPM, TQ1 };
 
 const USAGES: readonly Usage[] = ['common', 'sometimes', 'rare', 'legacy'];
 

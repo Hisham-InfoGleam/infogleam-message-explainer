@@ -1,12 +1,13 @@
 <!-- SPDX-License-Identifier: AGPL-3.0-only -->
 <!-- Copyright 2026 Hisham Alrashdan (InfoGleam) -->
 <script lang="ts">
-  import { fieldVersionWarning, LATEST_VERSION, type FieldDoc } from '@infogleam/message-explainer-core';
+  import { fieldVersionWarning, fullListSize, LATEST_VERSION, type FieldDoc } from '@infogleam/message-explainer-core';
   import { dirFor, format, type Lang, type Messages } from '../i18n';
-  import { sourceLine, tableCaption, type HintLine } from '../lib/codes';
+  import { offersFullList, sourceLine, tableCaption, type HintLine } from '../lib/codes';
   import { pick, repeatText, typeInfo } from '../lib/text';
   import { fieldStates, showsWithdrawn, stateIndex, typeMarkVersion, type VersionView } from '../lib/versions';
   import CodeTable from './CodeTable.svelte';
+  import FullCodeList from './FullCodeList.svelte';
   import TypeMark from './TypeMark.svelte';
 
   interface Props {
@@ -39,6 +40,8 @@
   const addedLater = $derived(fieldVersionWarning(doc, ver.warn) === 'added-later');
   // The source of an External table, for a field without a code list.
   const source = $derived(doc.values ? '' : sourceLine(doc.table, t, lang));
+  // The full list of the table from HL7 Terminology, when it has more codes than the short list.
+  const full = $derived(offersFullList(doc.table, doc.values) ? doc.table : undefined);
   // The version history, shown when the field history file has the field
   // and something changed between v2.3 and v2.9. Without it, there is none.
   const states = $derived(fieldStates(doc));
@@ -133,6 +136,11 @@
       <CodeTable values={doc.values} caption={tableCaption(doc.table, t, lang)} {codes} {lang} {t} {ver} />
     {:else if source}
       <p class="code-source">{source}</p>
+    {/if}
+    {#if full}
+      {#key full}
+        <FullCodeList table={full} count={fullListSize(full)} alone={!doc.values} {codes} {lang} {t} />
+      {/key}
     {/if}
     {#each hints as h, i (i)}
       <p class="hint code-hint" role="note">{#if h.places}<bdi dir="ltr">{h.places}</bdi>{': '}{/if}{h.text}</p>

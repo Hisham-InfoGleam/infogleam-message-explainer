@@ -203,7 +203,7 @@ describe('getFieldDoc', () => {
 
   it('returns undefined for unknown segments and fields', () => {
     expect(getFieldDoc('ZZZ', 1)).toBeUndefined();
-    expect(getFieldDoc('NTE', 3)).toBeUndefined();
+    expect(getFieldDoc('PD1', 3)).toBeUndefined();
     expect(getFieldDoc('OBR', 56)).toBeUndefined();
     expect(getFieldDoc('PID', 0)).toBeUndefined();
     expect(getFieldDoc('PID', 1.5)).toBeUndefined();
@@ -238,9 +238,41 @@ describe('getSegmentDoc', () => {
   });
 
   it('returns undefined for other segments', () => {
-    expect(getSegmentDoc('NTE')).toBeUndefined();
+    expect(getSegmentDoc('PD1')).toBeUndefined();
     expect(getSegmentDoc('ZPI')).toBeUndefined();
     expect(getSegmentDoc('__proto__')).toBeUndefined();
+  });
+
+  it('explains MSA, NTE, SPM and TQ1 with the field facts of HL7 v2.9', () => {
+    expect(DOCUMENTED_SEGMENTS).toEqual(expect.arrayContaining(['MSA', 'NTE', 'SPM', 'TQ1']));
+    expect(getSegmentDoc('MSA')).toMatchObject({ name: 'Message Acknowledgment', fieldCount: 8, keyFields: ['MSA-1', 'MSA-2', 'MSA-4'] });
+    expect(getSegmentDoc('NTE')).toMatchObject({ name: 'Notes and Comments', fieldCount: 9 });
+    expect(getSegmentDoc('SPM')).toMatchObject({ name: 'Specimen', fieldCount: 35 });
+    expect(getSegmentDoc('TQ1')).toMatchObject({ name: 'Timing/Quantity', fieldCount: 14 });
+    const facts = (segment: string, field: number) => {
+      const d = getFieldDoc(segment, field);
+      return [d?.name, d?.dataType, d?.min, d?.max, d?.table];
+    };
+    expect(facts('MSA', 1)).toEqual(['Acknowledgment Code', 'ID', 1, 1, '0008']);
+    expect(facts('MSA', 2)).toEqual(['Message Control ID', 'ST', 1, 1, undefined]);
+    expect(facts('NTE', 1)).toEqual(['Set ID - NTE', 'SI', 0, 1, undefined]);
+    expect(facts('NTE', 2)).toEqual(['Source of Comment', 'ID', 0, 1, '0105']);
+    expect(facts('NTE', 3)).toEqual(['Comment', 'FT', 0, '*', undefined]);
+    expect(facts('SPM', 2)).toEqual(['Specimen Identifier', 'EIP', 0, 1, undefined]);
+    expect(facts('SPM', 4)).toEqual(['Specimen Type', 'CWE', 1, 1, '0487']);
+    expect(facts('SPM', 33)).toEqual(['Culture Start Date/Time', 'DTM', 0, 1, undefined]);
+    expect(facts('SPM', 34)).toEqual(['Culture Final Date/Time', 'DTM', 0, 1, undefined]);
+    expect(facts('SPM', 35)).toEqual(['Action Code', 'ID', 0, 1, '0206']);
+    expect(facts('TQ1', 3)).toEqual(['Repeat Pattern', 'RPT', 0, '*', undefined]);
+    expect(facts('TQ1', 9)).toEqual(['Priority', 'CWE', 0, '*', '0485']);
+    expect(facts('TQ1', 12)).toEqual(['Conjunction', 'ID', 0, 1, '0472']);
+    // The withdrawn fields of MSA keep only their number.
+    for (const field of [3, 5, 6]) expect(getFieldDoc('MSA', field)?.withdrawnInLatest, `MSA-${field}`).toBe(true);
+    expect(getFieldDoc('MSA', 4)?.withdrawnInLatest).toBeUndefined();
+    // HL7 v2.9 gives the tables of NTE-9, SPM-8 and SPM-27 no codes: no table in the explanation.
+    for (const [segment, field] of [['NTE', 9], ['SPM', 8], ['SPM', 27]] as const) {
+      expect(getFieldDoc(segment, field)?.table, `${segment}-${field}`).toBeUndefined();
+    }
   });
 });
 
@@ -255,8 +287,8 @@ describe('facts of HL7 v2.9 in the field docs', () => {
         else expect(doc.withdrawnInLatest, doc.id).toBeUndefined();
       }
     }
-    expect(withdrawn).toHaveLength(50);
-    for (const id of ['EVN-1', 'PID-4', 'PID-13', 'PID-14', 'PID-20', 'NK1-5', 'NK1-6', 'OBR-6', 'OBR-14', 'OBR-15', 'AL1-6', 'DG1-2', 'ORC-22']) {
+    expect(withdrawn).toHaveLength(53);
+    for (const id of ['EVN-1', 'PID-4', 'PID-13', 'PID-14', 'PID-20', 'NK1-5', 'NK1-6', 'OBR-6', 'OBR-14', 'OBR-15', 'AL1-6', 'DG1-2', 'ORC-22', 'MSA-3', 'MSA-5', 'MSA-6']) {
       expect(withdrawn, id).toContain(id);
     }
     for (const id of ['MSH-9', 'PID-3', 'PID-11', 'NK1-4', 'NK1-32', 'OBR-25', 'PV1-2']) expect(withdrawn, id).not.toContain(id);

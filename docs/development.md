@@ -9,7 +9,7 @@
 
 | Folder | What it is | License |
 | --- | --- | --- |
-| `packages/core` | HL7 v2 parsing, rebuilding, masking, paths, versions and the field dictionary. No UI and no network code. | MPL-2.0 (`hl7-fields.json`: Apache-2.0, see NOTICE) |
+| `packages/core` | HL7 v2 parsing, rebuilding, masking, paths, versions and the field dictionary. No UI and no network code. | MPL-2.0 (`hl7-fields.json` and `hl7-datatypes.json`: Apache-2.0; `hl7-terminology-codes.json` and `hl7-terminology.json`: CC0, from HL7 Terminology; see NOTICE) |
 | `apps/web` | The web page (Svelte 5 + Vite + TypeScript). | AGPL-3.0-only |
 | `samples` | Made-up HL7 messages for tests and the page. | MPL-2.0 |
 | `brand` | The InfoGleam symbol files used by the page. | All rights reserved (see `brand/README.md`) |
@@ -61,7 +61,10 @@ The core tests check:
 - `tables.test.ts`: `v29-reference.json` (a v2.9 type for every table that
   the tool shows, the short and the complete lists, the sources, the
   component tables and the withdrawn fields), and `getTableDoc()`,
-  `partTable()`, `codeHint()` and `fieldCodeHints()`.
+  `partTable()`, `codeHint()`, `codingSystemOf()` and `fieldCodeHints()`.
+- `terminology.test.ts`: the two files made from HL7 Terminology (source,
+  license, attribution, tables, clean displays, the hint lists) and
+  `fullListSize()`, `hintCodes()` and `loadFullList()`.
 - `fuzz.test.ts`: thousands of random made-up messages for the parser, the
   rebuild, the mask and the paths. `random-message.ts` builds them from a
   seed, so each run checks the same messages. A failing check names its
@@ -101,8 +104,11 @@ the text `\r` or `\n`, and how it changes them into real ones.
 view (`referenceLine()`), the **v2.9** mark beside a data type
 (`typeMarkVersion()`) and the text "withdrawn in v2.9"
 (`showsWithdrawn()`). `codes.test.ts` checks the caption of a code list by
-the table type, the code list of a clicked component and the calm hints
-about codes. `links.test.ts` renders the links box with the
+the table type, the code list of a clicked component, the calm hints
+about codes (also the coding system of a part, `partSystem()`) and when
+the page offers a full list (`offersFullList()`). `i18n.test.ts` also
+checks that the rule G2 names every explained segment and that the texts
+of the full lists have the right placeholders. `links.test.ts` renders the links box with the
 server side of Svelte (the Svelte plugin in `vitest.config.ts`): no box
 without links, and the right attributes with links.
 `npm run check` also type checks these tests.
@@ -113,7 +119,10 @@ Content Security Policy from `vite.config.ts`, that no built file holds
 network code (`fetch(`, `XMLHttpRequest`, `WebSocket`, `sendBeacon` or
 `EventSource`), and that no built file holds the made-up links of the
 links box preview (`#lesson`, `#course`, `#services`). The build fails if
-a check fails.
+a check fails. The build has two script files: the page itself and the
+full code lists (`assets/hl7-terminology-<hash>.js`, see
+[Code lists from HL7 Terminology](#code-lists-from-hl7-terminology)). The
+check reads both.
 
 **Browser tests** (`npm run test:e2e`). This command builds the page,
 starts `vite preview` on port 4175 and tests the built page in a real
@@ -128,8 +137,12 @@ first screen's texts), and a message with 3,000 segments.
 marks, a version change, the texts for checks that did not run, Arabic, a
 phone, the copied list and the network. `codes.spec.ts` tests the code
 table of a clicked component, the captions by table type, the calm hints
-about codes, the text "withdrawn in v2.9" and the texts that state v2.9
-facts, in English and Arabic, on a wide screen and a phone. Like the unit
+about codes (also for the HL7 tables that use HL7 Terminology), the full
+lists (loaded only when opened, the marked code, the filter, the
+keyboard), the text "withdrawn in v2.9", the texts that state v2.9 facts
+and the segments `MSA`, `NTE`, `SPM` and `TQ1`, in English and Arabic, on
+a wide screen and a phone. `privacy.spec.ts` also opens a full list: the
+second script file must come from the same site. Like the unit
 tests, the browser tests hold with and without fields in the field
 history file.
 
@@ -197,6 +210,8 @@ rules (phone numbers, emails, ID numbers) still apply to it.
 | `v27-oru-r01.hl7` | 2.7 | The truncation character in `MSH-2` (`^~\&#`) and coded values with text. |
 | `v28-adt-a08.hl7` | 2.8 | Phone and email in `PID-40`. |
 | `v29-adt-a04.hl7` | 2.9 | A patient registration (`ADT^A04`) with two mistakes on purpose, to show the field checks: `PID-7` is not a real date (31 February), and the required field `PV1-2` is empty. Apart from these two, the message follows HL7 v2.9. |
+| `v29-oml-o21.hl7` | 2.9 | A lab order (`OML^O21`) with `ORC`, `TQ1` (timing), `OBR`, `NTE` (a note on the order) and `SPM` (the specimen). `MSH-15` asks for an accept acknowledgment. No problems in the message checks. |
+| `v29-ack-o21.hl7` | 2.9 | The accept acknowledgment of that order (`ACK^O21^ACK`): `MSA-1` is `CA`, and `MSA-2` holds `MSH-10` of the order. No problems in the message checks. |
 
 ## Field dictionary
 
@@ -205,9 +220,12 @@ component names of the data types (`hl7-datatypes.json`), an optional file
 for the field facts of each version (`hl7-field-history.json`), one
 explanation file per segment (`explanations/<SEG>.json`) and the HL7 v2.9
 facts that the tool adds (`v29-reference.json`: table types, component
-tables, short code lists and withdrawn fields).
+tables, short code lists and withdrawn fields), and the code lists from
+HL7 Terminology (`hl7-terminology-codes.json` and `hl7-terminology.json`).
 `npm run build:datatypes -w packages/core` rebuilds `hl7-datatypes.json` from
-HL7's source files.
+HL7's source files. `npm run build:terminology -w packages/core` rebuilds
+the two HL7 Terminology files (see
+[Code lists from HL7 Terminology](#code-lists-from-hl7-terminology)).
 `packages/core/test/dictionary.test.ts` checks the shape and length of every
 explanation, and `version-notes.test.ts` checks the version numbers in the
 version notes. See the README in that folder for sources and licenses.
@@ -268,11 +286,18 @@ follows HL7 v2.9, whatever the message version:
   Another component has the table of its data type, for example `PID-3.5`
   (`CX.5`) has 0203. For `OBX-5` in a parsed OBX segment, the data type in
   `OBX-2` is used.
-- `codeHint(table, code)` and `fieldCodeHints(segment, field)`: the calm
-  hints. `two-letters` is a country code with two letters (table 0399).
-  `not-in-table` is a code that is not in a complete list of a v2.9 HL7
-  table. There is no hint for an empty value or `""`, and never a
-  `not-in-table` hint for a `User`, `External` or `HL7-EXT` table.
+- `codeHint(table, code, system?)` and `fieldCodeHints(segment, field)`:
+  the calm hints. `two-letters` is a country code with two letters (table
+  0399). `not-in-table` is a code that is not in the list of an HL7 table
+  whose codes the tool all knows: the HL7 Terminology list of a table in
+  `HINT_TABLES` (see below), or else a short list with `complete: true`.
+  There is no hint for an empty value or `""`, and never a `not-in-table`
+  hint for a `User`, `External` or `HL7-EXT` table. There is no
+  `not-in-table` hint when the coding system (`system`, from
+  `codingSystemOf()`: component 3 of a `CWE`, `CNE` or `CE` value, or
+  sub-component 3 inside a component) is filled and is not `HL7` plus the
+  table number, for example `HL70487`. Codes that start with `Z` in the
+  tables 0003 and 0076 are for local use and get no hint.
 
 The message checks C1 (two letters) and C2 (not in the table) use
 `fieldCodeHints()`. Both are notes. They run for every version and without
@@ -280,12 +305,67 @@ one, because their sentences name v2.9.
 
 On the page, `apps/web/src/lib/codes.ts` gives the caption of a list by
 the table type (`tableCaption()`), the code list of a clicked component
-(`partCodes()`) and the hints of the field panel (`fieldHints()`).
-`CodeTable.svelte` draws a code list.
+(`partCodes()`), the hints of the field panel (`fieldHints()`) and whether
+to offer a full list (`offersFullList()`). `CodeTable.svelte` draws a code
+list, and `FullCodeList.svelte` the button and the full list.
 
-The whole dictionary is bundled into the page (about 160 kB of
-gzip-compressed JavaScript in total). If the page grows past about 250 kB
-gzip, load the explanation files per segment with `import()`. The Arabic
+### Code lists from HL7 Terminology
+
+HL7 Terminology (THO) is the current set of code lists of HL7, published
+under CC0. It has one list per v2 table for all v2 versions, so a list can
+hold codes that are not in v2.9 or not in an older version. The script
+`packages/core/scripts/build-terminology.mjs` makes two files from the THO
+package 7.5.0:
+
+- `hl7-terminology-codes.json`: the number of codes of each table, and
+  every code of the HL7 tables in `HINT_TABLES` (the tables that get the
+  "not in table" hint). It is small (about 7 kB gzip) and part of the main
+  script file.
+- `hl7-terminology.json`: the codes and English displays of the 94 tables
+  that the tool shows and THO has (HL7, user-defined and HL7-EXT tables;
+  never External tables). `loadFullList()` in
+  `packages/core/src/terminology.ts` loads it with a dynamic `import()`.
+  So Vite makes it a second script file (about 31 kB gzip), and the page
+  loads it from the same site the first time a user opens a full list.
+
+The script uses only the code and the display of each code. A display is
+trimmed and repeated spaces are collapsed. A few displays end with a note
+about the status of the code, for example "(for backward compatibility
+only)". The tool shows no code status, so the script removes these notes
+(`STATUS_NOTES`) and stops if a display still has one. Nothing else
+changes. The codes of each table are sorted by code, with numbers in
+number order (A2 before A10). A list whose copyright line is not the
+usual THO line is left out, and the script says so (table 0005).
+
+`HINT_TABLES` lists the HL7 tables whose THO list holds every code of the
+v2.9 table. Each one was checked against the HL7 v2.9 standard text
+(chapter 2C). A code that is not in such a list is then not in the v2.9
+table either, so the hint "not in HL7 table ... (v2.9)" stays true. The
+script stops when a table in `HINT_TABLES` is not an HL7 table or has no
+THO list.
+
+To rebuild the two files:
+
+1. Download https://terminology.hl7.org/7.5.0/package.tgz.
+2. Check its SHA-256. It must be
+   `c54ebe534cd3f2474459eaed68e54c34f09b003766605b19e5552db376f2cc42`
+   (`sha256sum package.tgz`, or `Get-FileHash package.tgz` in PowerShell).
+3. Unpack it into a new, empty folder outside the repository, for example
+   `mkdir tho && tar -xzf package.tgz -C tho`. This makes the folder
+   `tho/package`.
+4. From the repository root, run
+   `node packages/core/scripts/build-terminology.mjs <full path of tho/package>`
+   (or `npm run build:terminology -w packages/core -- <full path>`).
+
+The script reads only local files and makes no network calls. It stops
+when the package is not `hl7.terminology` 7.5.0 with the license
+`CC0-1.0`. For a newer THO version, change `SOURCE` in the script and
+check every table in `HINT_TABLES` again against the v2.9 text.
+
+The dictionary is bundled into the page (about 197 kB of gzip-compressed
+JavaScript in total, with the code). The full code lists are not in it.
+If the page grows past about 250 kB gzip, load the explanation files per
+segment with `import()`, like the full lists. The Arabic
 font adds two font files (about 100 kB together) that the browser loads only
 when it shows Arabic text. The language button on the English page is the
 one Arabic word there, so it uses the system font (`button.lang-btn` in
@@ -325,6 +405,9 @@ default-src 'self'; connect-src 'none'; img-src 'self' data:; style-src 'self' '
 ```
 
 - `connect-src 'none'` stops the page from sending data to any server.
+- `default-src 'self'` also covers scripts: the page may run only its own
+  script files from its own site. The second script file with the full
+  code lists comes from the same site, so the policy allows it.
 - `style-src 'unsafe-inline'` is allowed for styles only. Scripts are never
   inline.
 - The dev server does not get this tag, because hot reload needs a

@@ -163,6 +163,7 @@ const PERSON_FIELDS: Record<string, number[]> = {
   ORC: [10, 11, 12, 13, 17, 21, 22, 23, 24],
   OBR: [10, 16, 28, 32, 33, 34, 35],
   OBX: [16, 23, 24, 25],
+  NTE: [5],
 };
 
 describe('sample data is clearly made up', () => {

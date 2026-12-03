@@ -155,7 +155,7 @@ describe('typeGloss (the short meaning of a data type)', () => {
   // This list is here so that a new data type is noticed. Add a meaning in
   // en.json and ar.json, or add the type here on purpose.
   const WITHOUT_GLOSS = [
-    'CNN', 'CP', 'CQ', 'DLD', 'DLN', 'DR', 'FC', 'FN', 'JCC', 'MOC', 'MSG', 'NDL', 'OG', 'OSD', 'PL', 'PRL', 'PT', 'RI',
+    'CNN', 'CP', 'CQ', 'DLD', 'DLN', 'DR', 'FC', 'FN', 'GTS', 'JCC', 'MOC', 'MSG', 'NDL', 'OG', 'OSD', 'PL', 'PRL', 'PT', 'RI',
     'SAD', 'SNM', 'SPS', 'TQ', 'VID',
   ];
 
@@ -226,6 +226,55 @@ describe('the first screen', () => {
   it('keeps the tagline under the name', () => {
     expect(en.tagline).toBe('A tool that explains HL7® v2 messages');
     expect(ar.tagline).toBe('أداة لشرح رسائل HL7® v2');
+  });
+});
+
+describe('the texts about the checked segments and the code lists', () => {
+  it('name every explained segment in the G2 rule, in both languages', () => {
+    expect(DOCUMENTED_SEGMENTS.length).toBe(14);
+    for (const t of [en, ar]) {
+      for (const segment of DOCUMENTED_SEGMENTS) expect(t.checks.rules.G2, segment).toContain(segment);
+    }
+  });
+
+  it('explain the source of the code lists and the coding system rule in C2', () => {
+    for (const t of [en, ar]) {
+      for (const word of ['HL7 Terminology', 'HL7 v2.9', 'HL70487', 'Z']) expect(t.checks.rules.C2, word).toContain(word);
+    }
+  });
+
+  it('have the texts of the full code lists, with their placeholders', () => {
+    const keys = {
+      fullShow: ['count'],
+      fullShowUser: ['count'],
+      fullShowTable: ['count', 'table'],
+      fullShowTableUser: ['count', 'table'],
+      fullTitle: ['table'],
+      fullTitleUser: ['table'],
+      fullCount: ['count', 'shown'],
+      fullHide: [],
+      fullNote: [],
+      fullEnglish: [],
+      fullFilter: [],
+      fullNone: [],
+      fullLoading: [],
+      fullError: [],
+      fullSource: ['version'],
+    } as const;
+    for (const t of [en, ar]) {
+      for (const [key, names] of Object.entries(keys)) {
+        const text = t[key as keyof typeof keys];
+        expect(text.trim(), key).not.toBe('');
+        expect(placeholders(text), key).toEqual([...names]);
+      }
+      // The source is named, and the titles say it. The Arabic texts use a
+      // no-break space in "HL7 Terminology", so the name stays on one line.
+      for (const key of ['fullTitle', 'fullTitleUser', 'fullNote', 'fullEnglish', 'fullSource'] as const) {
+        expect(t[key].replace(/ /g, ' '), key).toContain('HL7 Terminology');
+        if (t === ar) expect(t[key], key).toContain('HL7 Terminology');
+      }
+      expect(t.fullSource).toContain('CC0');
+    }
   });
 });
 

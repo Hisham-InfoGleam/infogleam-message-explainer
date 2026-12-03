@@ -39,11 +39,14 @@ export default defineConfig({
   plugins: [svelte(), cspMeta()],
   build: {
     target: 'es2022',
-    // The whole field dictionary is bundled on purpose, so the page needs no
-    // requests after it loads. See "Field dictionary" in docs/development.md.
+    // The field dictionary is bundled on purpose, so the page works without
+    // more requests. Only the full code lists of HL7 Terminology are a second
+    // script file of the page. It loads from the same site the first time a
+    // user opens a full list. The policy above allows scripts from the same
+    // site only (default-src 'self'). See "Field dictionary" in
+    // docs/development.md.
     chunkSizeWarningLimit: 1000,
-    // The page is one script file and loads nothing else later. Without the
-    // preload helper, the built code has no network call at all.
+    // Without the preload helper, the built code has no network call at all.
     modulePreload: { polyfill: false },
   },
 });

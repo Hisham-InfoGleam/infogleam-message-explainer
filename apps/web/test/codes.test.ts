@@ -5,10 +5,10 @@
 // table in HL7 v2.9, the own table of a clicked component, and the calm
 // hints about codes.
 
-import { getFieldDoc, getTableDoc, parseMessage, type ParsedMessage } from '@infogleam/message-explainer-core';
+import { fullListSize, getFieldDoc, getTableDoc, parseMessage, type ParsedMessage } from '@infogleam/message-explainer-core';
 import { describe, expect, it } from 'vitest';
 import { format, messagesFor, type Lang } from '../src/i18n';
-import { fieldHints, hintText, partCode, partCodes, sourceLine, tableCaption } from '../src/lib/codes';
+import { fieldHints, hintText, offersFullList, partCode, partCodes, partSystem, sourceLine, tableCaption } from '../src/lib/codes';
 import { SAMPLES } from '../src/lib/samples';
 import { partInfo, type Selection } from '../src/lib/selection';
 
@@ -138,14 +138,55 @@ describe('partCodes (the own table of a clicked component)', () => {
     expect(partCode(part(m, '2:3:1:5')!)).toBe('MR');
   });
 
-  it('a code that is not in a complete HL7 list gets the calm hint; other tables do not', () => {
+  it('a code that is not in an HL7 table whose codes the tool all knows gets the calm hint', () => {
     const odd = parseMessage(LESSON.replace('555-0101^PRN^PH', '555-0101^PRX^PH').replace('^Demo City^^12345^USA', '^Demo City^^12345^USA^Q'));
     expect(partCodes(part(odd, '2:13:1:2')!, en, 'en')!.hint).toBe('This code is not in HL7 table 0201 (v2.9).');
-    // 0190 (address type) has a short list, not the whole table: no hint.
-    expect(partCodes(part(odd, '2:11:1:7')!, en, 'en')!.hint).toBe('');
-    // 0003 is not complete: no hint for an unknown event.
-    const event = parseMessage(LESSON.replace('ADT^A01^ADT_A01', 'ADT^Z99^ADT_A01'));
-    expect(partCodes(part(event, '0:9:1:2')!, en, 'en')!.hint).toBe('');
+    // 0190 (address type) has a short list, and HL7 Terminology has every code.
+    expect(partCodes(part(odd, '2:11:1:7')!, en, 'en')!.hint).toBe('This code is not in HL7 table 0190 (v2.9).');
+    // 0003: an unknown event gets the hint, but not one that starts with Z (for local use).
+    const event = parseMessage(LESSON.replace('ADT^A01^ADT_A01', 'ADT^X99^ADT_A01'));
+    expect(partCodes(part(event, '0:9:1:2')!, en, 'en')!.hint).toBe('This code is not in HL7 table 0003 (v2.9).');
+    const local = parseMessage(LESSON.replace('ADT^A01^ADT_A01', 'ADT^Z99^ADT_A01'));
+    expect(partCodes(part(local, '0:9:1:2')!, en, 'en')!.hint).toBe('');
+  });
+
+  it('no hint when the coding system names another system, for a component and its sub-component', () => {
+    const order = SAMPLES['v29-oml-o21'];
+    const v29 = (text: string, key: string) => {
+      const [seg = 0, field = 0, rep = 1, comp, sub] = key.split(':').map(Number);
+      return partInfo(parseMessage(text), { seg, field, rep, comp, sub }, '2.9')!;
+    };
+    // SPM-4.1 with a made-up code: HL70487 (or no system) gets the hint, a local system does not.
+    const spm = 7;
+    for (const [system, hint] of [['HL70487', true], ['', true], ['L', false], ['SCT', false]] as const) {
+      const text = order.replace('BLD^Whole blood^HL70487', `XYZ^Made-up^${system}`);
+      expect(partSystem(v29(text, `${spm}:4:1:1`)), system).toBe(system);
+      expect(partCodes(v29(text, `${spm}:4:1:1`), en, 'en')!.hint !== '', system).toBe(hint);
+    }
+    // TQ1-3.1 (RPT.1, a CWE inside a component): the system is sub-component 3.
+    const tq1 = order.replace('TQ1|1||||', 'TQ1|1||Q4H&Every 4 hours&HL70335|||');
+    expect(partSystem(v29(tq1, '4:3:1:1'))).toBe('HL70335');
+    expect(partSystem(v29(tq1, '4:3:1:1:1'))).toBe('HL70335');
+    expect(partSystem(v29(tq1, '4:3:1:1:2'))).toBeUndefined();
+  });
+
+  it('offers the full list when HL7 Terminology has more codes than the short list', () => {
+    const m29 = parseMessage(SAMPLES['v29-oml-o21']);
+    // MSH-9.2 (0003): a short list of common events, 384 codes in all.
+    const event = partCodes(partInfo(m29, { seg: 0, field: 9, rep: 1, comp: 2 }, '2.9')!, en, 'en')!;
+    expect([event.table, event.fullCount]).toEqual(['0003', 384]);
+    expect(offersFullList(event.table, event.values)).toBe(true);
+    // TQ1-3.1 (0335, user-defined): no short list, but a full list.
+    const tq1 = parseMessage(SAMPLES['v29-oml-o21'].replace('TQ1|1||||', 'TQ1|1||Q4H|||'));
+    const repeat = partCodes(partInfo(tq1, { seg: 4, field: 3, rep: 1, comp: 1 }, '2.9')!, en, 'en')!;
+    expect([repeat.table, repeat.values, repeat.fullCount, repeat.hint]).toEqual(['0335', undefined, 28, '']);
+    expect(offersFullList('0335', undefined)).toBe(true);
+    // A short list that already has every code (0008, 0004), an External table, no table.
+    expect(offersFullList('0008', getFieldDoc('MSA', 1)!.values)).toBe(false);
+    expect(offersFullList('0004', getFieldDoc('PV1', 2)!.values)).toBe(false);
+    expect(offersFullList('0399', undefined)).toBe(false);
+    expect(offersFullList(undefined, undefined)).toBe(false);
+    expect(fullListSize('0399')).toBe(0);
   });
 });
 
