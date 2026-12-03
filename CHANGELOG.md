@@ -2,7 +2,7 @@
 
 All notable changes to this project are listed here.
 
-## Unreleased
+## 0.9.5 - 2026-12-03
 
 - Full code lists from HL7 Terminology (THO) 7.5.0, the current code
   lists of HL7 (CC0). Under a code list, a button such as "Show all 384
