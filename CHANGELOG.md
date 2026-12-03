@@ -2,7 +2,7 @@
 
 All notable changes to this project are listed here.
 
-## Unreleased
+## 0.9.4 - 2026-12-03
 
 - The page now says in three places that its field names, data types and
   repeat rules follow HL7 v2.9:
