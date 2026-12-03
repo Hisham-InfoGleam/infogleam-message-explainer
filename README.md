@@ -7,7 +7,8 @@ matching Mirth Connect / OIE path. Click any part of the message to see what
 it means. It can also mask common patient identifiers. Everything runs in
 your web browser. Nothing is sent to a server.
 
-**Status: Early development — not released yet.**
+**Status: version 0.9, live at https://infogleam.com/tools/message-explainer/.
+Work on the tool goes on, so details may change.**
 
 ## Disclaimer
 
@@ -51,6 +52,18 @@ Working now:
   `OBX`, `AL1`, `DG1`) and their fields, in English and Arabic: field name,
   meaning, version notes, advice from real projects, examples, data type and
   common table codes
+- Code tables of components: click a component, for example `MSH-9.2` or
+  `PID-3.5`, to see the common codes of its own HL7 table, with the code of
+  the message marked. A component without a table shows no list
+- Each code list says what kind of table it is in HL7 v2.9: an HL7 table,
+  a user-defined table (the codes HL7 suggests; each site may use its own)
+  or a table defined outside HL7, such as the ISO 3166 country codes
+- Calm hints about codes: a country code with two letters (HL7 v2.9 uses
+  three letters, for example USA), and a code that is not in a small HL7
+  table whose codes the tool all knows. The message checks list them as
+  notes
+- Fields that HL7 v2.9 withdrew say "withdrawn in v2.9" instead of the
+  "v2.9" mark
 - Warn when a field or a table code is newer than the chosen version, and
   when a table code was removed before it
 - Message checks: a list of the places where the message does not follow

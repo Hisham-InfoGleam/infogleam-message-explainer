@@ -46,8 +46,8 @@
         "ar": "النوع العام للمريض في هذه الزيارة، مثل مريض منوَّم أو مريض خارجي أو طوارئ."
       },
       "details": {
-        "en": "This is the only required field in PV1. HL7 suggests the codes in table 0004, but each site may use its own. N (not applicable) is used when there is no real visit, for example in ADT^A28 or ADT^A31 person messages.",
-        "ar": "هذا هو الحقل الوحيد المطلوب في مقطع PV1. يقترح HL7 الرموز الموجودة في جدول الرموز 0004، لكن يجوز لكل منشأة استخدام رموزها الخاصة. ويُستخدم الرمز N (لا ينطبق) عندما لا توجد زيارة فعلية، كما في رسائل بيانات الشخص ADT^A28 أو ADT^A31."
+        "en": "This is the only required field in PV1. HL7 suggests the codes in table 0004, but each site may use its own. In v2.9, N (not applicable) is used when there is no real visit, for example in ADT^A28 or ADT^A31 person messages.",
+        "ar": "هذا هو الحقل الوحيد المطلوب في مقطع PV1. يقترح HL7 الرموز الموجودة في جدول الرموز 0004، لكن يجوز لكل منشأة استخدام رموزها الخاصة. وفي الإصدار v2.9 يُستخدم الرمز N (لا ينطبق) عندما لا توجد زيارة فعلية، كما في رسائل بيانات الشخص ADT^A28 أو ADT^A31."
       },
       "versionNote": {
         "en": "From v2.7 the data type is CWE instead of IS, so newer messages may add text, such as I^Inpatient^HL70004.",
@@ -281,8 +281,8 @@
         "ar": "الخدمة الطبية أو التخصص الذي يعالج المريض، مثل الباطنية أو الجراحة أو أمراض القلب."
       },
       "details": {
-        "en": "HL7 lists it as required for ADT^A01 (admit), ADT^A02 (transfer), ADT^A14 (pending admit) and ADT^A15 (pending transfer). Table 0069 has only a few suggested codes, so most sites use their own service list.",
-        "ar": "يعدّه HL7 حقلًا مطلوبًا في ADT^A01 (الدخول)، وADT^A02 (النقل)، وADT^A14 (دخول منتظَر)، وADT^A15 (نقل منتظَر). ولا يضم جدول الرموز 0069 إلا بضعة رموز مقترحة، لذلك تستخدم معظم المنشآت قائمة خدماتها الخاصة."
+        "en": "HL7 lists it as required for ADT^A01 (admit), ADT^A02 (transfer), ADT^A14 (pending admit) and ADT^A15 (pending transfer). In v2.9, table 0069 has only a few suggested codes, so most sites use their own service list.",
+        "ar": "يعدّه HL7 حقلًا مطلوبًا في ADT^A01 (الدخول)، وADT^A02 (النقل)، وADT^A14 (دخول منتظَر)، وADT^A15 (نقل منتظَر). وفي الإصدار v2.9 لا يضم جدول الرموز 0069 إلا بضعة رموز مقترحة، لذلك تستخدم معظم المنشآت قائمة خدماتها الخاصة."
       },
       "tip": {
         "en": "Receivers often use this field to route the visit to the right department or ward list. Keep the codes stable and documented.",
@@ -519,8 +519,8 @@
         "ar": "الرقم الفريد لهذه الزيارة، الذي يعطيه نظام التسجيل."
       },
       "details": {
-        "en": "It uses the CX data type: 1 ID number, 4 assigning authority, 5 identifier type (VN means visit number). HL7 strongly recommends filling components 4 and 5. Very old systems may send a plain number.",
-        "ar": "يستخدم نوع البيانات CX: 1 رقم المعرّف، 4 الجهة المُصدِرة للمعرّف، 5 نوع المعرّف (VN تعني رقم الزيارة). ويوصي HL7 بشدة بتعبئة المكوّنين 4 و5. وقد ترسل الأنظمة القديمة جدًا رقمًا مجردًا."
+        "en": "It uses the CX data type: 1 ID number, 4 assigning authority, 5 identifier type (VN means visit number). HL7 v2.9 strongly recommends filling components 4 and 5. Very old systems may send a plain number.",
+        "ar": "يستخدم نوع البيانات CX: 1 رقم المعرّف، 4 الجهة المُصدِرة للمعرّف، 5 نوع المعرّف (VN تعني رقم الزيارة). ويوصي HL7 v2.9 بشدة بتعبئة المكوّنين 4 و5. وقد ترسل الأنظمة القديمة جدًا رقمًا مجردًا."
       },
       "tip": {
         "en": "This is usually the key that links orders, results and charges to the right encounter. Some systems use the account number in PID-18 instead, so confirm which one.",

@@ -14,6 +14,7 @@ import {
   type FieldDoc,
   type FieldFact,
   type FieldState,
+  type SegmentRef,
   type VersionSupport,
 } from '@infogleam/message-explainer-core';
 import { format, type Messages } from '../i18n';
@@ -89,29 +90,45 @@ export function referenceLine(ver: VersionView, t: Messages): string {
 export const OLDER_TYPES: readonly string[] = ['CE', 'SPS', 'TQ', 'TS'];
 
 /**
+ * True when the panel says "withdrawn in v2.9" beside the data type of a
+ * field: HL7 v2.9 withdrew the field (W in its attribute table), and the
+ * panel shows the v2.9 facts. The field list keeps the data type of an
+ * older version for such a field, so there is no "v2.9" mark. False when
+ * the field facts already say W (the page then shows its own tag).
+ */
+export function showsWithdrawn(doc: FieldDoc): boolean {
+  return doc.withdrawnInLatest === true && doc.opt !== 'W' && (doc.factsVersion ?? LATEST) === LATEST;
+}
+
+/**
  * The HL7 version of the data type that the panel shows for a field, or
  * for one of its components or sub-components, for the small mark beside
  * it, for example "2.9". Empty when the panel shows no mark because the
  * tool cannot name the version:
  * - there is no data type
- * - the tool knows that the field is withdrawn (W): the field list keeps
- *   the data type of an older version for such a field
+ * - the tool knows that the field is withdrawn (W), in the version of the
+ *   field facts or in v2.9 (see showsWithdrawn): the field list keeps the
+ *   data type of an older version for such a field, and its parts follow
+ *   that data type
  * - the data type, or a data type on the way to the part, is one that
  *   v2.9 no longer has (OLDER_TYPES)
  * A field's data type comes from the field facts (factsVersion). The data
- * type of a part comes from the v2.9 data type list.
+ * type of a part comes from the v2.9 data type list. Give the parsed
+ * segment for the parts of OBX-5, whose data type OBX-2 names.
  */
-export function typeMarkVersion(doc: FieldDoc, comp?: number, sub?: number): string {
+export function typeMarkVersion(doc: FieldDoc, comp?: number, sub?: number, segment?: SegmentRef): string {
+  if (showsWithdrawn(doc)) return '';
   if (comp === undefined) {
     const version = doc.factsVersion ?? LATEST;
     if (!doc.dataType || doc.opt === 'W') return '';
     return version === LATEST && OLDER_TYPES.includes(doc.dataType) ? '' : version;
   }
-  const part = getComponentDoc(doc.segment, doc.field, comp, sub, doc.version);
+  const ref = segment ?? doc.segment;
+  const part = getComponentDoc(ref, doc.field, comp, sub, doc.version);
   if (!part?.dataType) return '';
   // The data types whose lists give the part its data type.
-  const holders = [partNamesType(doc.segment, doc.field, doc.version)?.dataType ?? ''];
-  if (sub !== undefined) holders.push(getComponentDoc(doc.segment, doc.field, comp, undefined, doc.version)?.dataType ?? '');
+  const holders = [partNamesType(ref, doc.field, doc.version)?.dataType ?? ''];
+  if (sub !== undefined) holders.push(getComponentDoc(ref, doc.field, comp, undefined, doc.version)?.dataType ?? '');
   return holders.some((type) => type === '' || OLDER_TYPES.includes(type)) ? '' : LATEST;
 }
 

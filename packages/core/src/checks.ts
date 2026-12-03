@@ -14,8 +14,13 @@
 // list. The other checks need no field facts and run for every version.
 // The format and syntax rules were read from the official HL7 v2 documents
 // (v2.3 to v2.9). Each rule below is described in our own words.
+//
+// The code checks (C1, C2) use the HL7 v2.9 code tables (tables.ts). Their
+// sentences name v2.9, so they run for every version, also without one.
 
+import { obxValueType } from './datatypes.js';
 import { getFieldDoc, type FieldDoc } from './dictionary.js';
+import { fieldCodeHints } from './tables.js';
 import { getFieldVersion, HAS_FIELD_HISTORY, hasFieldFacts, HISTORY_VERSIONS, type FieldOpt } from './history.js';
 import { HEADER_SEGMENTS } from './parse.js';
 import type { HL7Field, HL7Segment, ParsedMessage } from './types.js';
@@ -47,6 +52,8 @@ export const CHECK_IDS = [
   'D3',
   'D4',
   'D5',
+  'C1',
+  'C2',
   'G1',
   'G2',
 ] as const;
@@ -173,6 +180,8 @@ export interface CheckFacts {
   lastField?: number;
   /** F2: true from v2.5, where HL7 allows local fields at the end of a segment. */
   localAllowed?: boolean;
+  /** C1, C2: the HL7 code table, for example "0399". */
+  table?: string;
 }
 
 export interface CheckFinding {
@@ -489,20 +498,20 @@ function segmentDocs(cache: Map<string, FieldDoc[]>, segment: string, version: s
   return list;
 }
 
-/** The data type of OBX-5, which OBX-2 names. Undefined when unknown. */
-function obxValueType(seg: HL7Segment): string | undefined {
-  const code = seg.fields.find((f) => f.position === 2)?.repetitions[0]?.components[0]?.value.trim() ?? '';
-  return /^[A-Z]{2,3}$/.test(code) ? code : undefined;
-}
-
 // ----- the checks ----------------------------------------------------------
 
 /**
  * Check a parsed message against the HL7 rules of a version (one of
  * HISTORY_VERSIONS, 2.3 to 2.9). Without a version (or with a version the
  * tool does not explain), only the checks that do not need a version run:
- * S1 to S8, V1, V2, G1 and G2. S2 and S6 then run only their parts that are
- * the same in every version. The result lists the checks that were skipped.
+ * S1 to S8, V1, V2, C1, C2, G1 and G2. S2 and S6 then run only their parts
+ * that are the same in every version. The result lists the checks that
+ * were skipped.
+ *
+ * C1 and C2 look at the codes in the segments the tool explains, with the
+ * HL7 v2.9 code tables: C1 a country code with two letters (table 0399),
+ * C2 a code that is not in a small HL7 table whose codes the tool all knows.
+ * Both are notes.
  *
  * The field checks (F, D and the formatting part of S6) run only when the
  * tool has the field facts of the version (see hasFieldFacts), and only for
@@ -648,6 +657,13 @@ export function checkMessage(message: ParsedMessage, version?: string): CheckRes
             });
           });
         });
+      }
+
+      // C1 and C2: codes, by the HL7 v2.9 code tables. They need no version.
+      if (explained) {
+        for (const h of fieldCodeHints(seg, f)) {
+          add(h.hint === 'two-letters' ? 'C1' : 'C2', 'note', line, { table: h.table }, partPosition(seg, f, h.rep, h.comp, h.sub ?? 1));
+        }
       }
 
       if (v === undefined || !list) continue;

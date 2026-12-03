@@ -107,8 +107,8 @@
         "ar": "اسم المريض، ويبدأ باسم العائلة."
       },
       "details": {
-        "en": "Required. Main components: 1 family name, 2 given name, 3 middle names or initials, 4 suffix, 5 prefix (such as DR), 7 name type code. More repetitions can hold other names.",
-        "ar": "حقل إلزامي. أهم المكوّنات: 1 اسم العائلة، و2 الاسم الأول، و3 الأسماء الوسطى أو أحرفها الأولى، و4 اللاحقة، و5 البادئة (مثل DR)، و7 رمز نوع الاسم. ويمكن أن تحمل التكرارات الأخرى أسماء أخرى."
+        "en": "Required. Main components: 1 family name, 2 given name, 3 middle names or initials, 4 suffix, 5 prefix (such as DR), 7 name type code. In v2.9, more repetitions can hold other names.",
+        "ar": "حقل إلزامي. أهم المكوّنات: 1 اسم العائلة، و2 الاسم الأول، و3 الأسماء الوسطى أو أحرفها الأولى، و4 اللاحقة، و5 البادئة (مثل DR)، و7 رمز نوع الاسم. وفي الإصدار v2.9 يمكن أن تحمل التكرارات الأخرى أسماء أخرى."
       },
       "versionNote": {
         "en": "Up to v2.6, the legal name (type L) comes first. From v2.7, the name type code tells which name is which, not the order.",
@@ -153,8 +153,8 @@
         "ar": "كان نوع البيانات TS (الطابع الزمني) في الإصدار v2.5.1 وما قبله، ومكوّنه الأول بالصيغة نفسها."
       },
       "tip": {
-        "en": "Some systems send a default date such as 19000101 when the real one is unknown; PID-32 can flag this.",
-        "ar": "بعض الأنظمة ترسل تاريخًا افتراضيًا مثل 19000101 عندما يكون التاريخ الحقيقي غير معروف، ويمكن للحقل PID-32 أن يشير إلى ذلك."
+        "en": "Some systems send a default date such as 19000101 when the real one is unknown; in v2.9, PID-32 can flag this.",
+        "ar": "بعض الأنظمة ترسل تاريخًا افتراضيًا مثل 19000101 عندما يكون التاريخ الحقيقي غير معروف، وفي الإصدار v2.9 يمكن للحقل PID-32 أن يشير إلى ذلك."
       },
       "example": "20260115"
     },
@@ -263,8 +263,8 @@
         "ar": "عناوين المريض، مثل عنوان السكن أو العنوان البريدي."
       },
       "details": {
-        "en": "Repeatable. Main components: 1 street, 2 other designation, 3 city, 4 state or province, 5 postal code, 6 country, 7 address type, such as H (home) or M (mailing).",
-        "ar": "حقل يتكرر. أهم المكوّنات: 1 الشارع، و2 تفاصيل إضافية للعنوان (Other Designation)، و3 المدينة، و4 الولاية أو المقاطعة، و5 الرمز البريدي، و6 الدولة، و7 نوع العنوان، مثل H (السكن) أو M (البريدي)."
+        "en": "Repeatable. Main components: 1 street, 2 other designation, 3 city, 4 state or province, 5 postal code, 6 country (table 0399: the three-letter ISO 3166 code, for example USA), 7 address type, such as H (home) or M (mailing).",
+        "ar": "حقل يتكرر. أهم المكوّنات: 1 الشارع، و2 تفاصيل إضافية للعنوان (Other Designation)، و3 المدينة، و4 الولاية أو المقاطعة، و5 الرمز البريدي، و6 الدولة (جدول الرموز 0399: رمز ISO 3166 المكوّن من ثلاثة أحرف، مثل USA)، و7 نوع العنوان، مثل H (السكن) أو M (البريدي)."
       },
       "versionNote": {
         "en": "Up to v2.6, the main mailing address comes first; if it is missing, the first repetition stays empty. HL7 removed this order rule in v2.7.",
@@ -301,8 +301,8 @@
         "ar": "أرقام هاتف المنزل والأرقام الشخصية للمريض، ويمكن أن يحمل أيضًا عناوين البريد الإلكتروني."
       },
       "details": {
-        "en": "Repeatable; the main number comes first (or the first repetition stays empty). Key components: 1 number as text, 2 use code (PRN home, NET email), 3 equipment type (PH phone, CP mobile), 4 email address.",
-        "ar": "حقل يتكرر، ويأتي الرقم الرئيسي أولًا (أو يبقى التكرار الأول فارغًا). أهم المكوّنات: 1 الرقم كنص، و2 رمز الاستخدام (PRN للمنزل، وNET للبريد الإلكتروني)، و3 نوع الجهاز (PH هاتف، وCP جوال)، و4 عنوان البريد الإلكتروني."
+        "en": "Repeatable; the main number comes first (or the first repetition stays empty). Components: 2 use code, 3 equipment type, 4 communication address (such as email), 5 to 7 country code, area code and local number. Component 1 (number as text) is withdrawn in v2.9, but many systems still send it.",
+        "ar": "حقل يتكرر، ويأتي الرقم الرئيسي أولًا (أو يبقى التكرار الأول فارغًا). المكوّنات: 2 رمز الاستخدام، و3 نوع الجهاز، و4 عنوان التواصل (مثل البريد الإلكتروني)، و5 إلى 7 رمز الدولة ورمز المنطقة والرقم المحلي. والمكوّن 1 (الرقم كنص) سُحب في الإصدار v2.9، لكن أنظمة كثيرة ما زالت ترسله."
       },
       "versionNote": {
         "en": "Kept only for backward compatibility from v2.7 and withdrawn in v2.9; PID-40 replaces it.",
@@ -312,7 +312,7 @@
         "en": "Still the usual home phone field in v2.3 to v2.6 messages. Many senders put the whole number in component 1; others split it into components 5 to 7.",
         "ar": "ما زال الحقل المعتاد لهاتف المنزل في رسائل الإصدارات من v2.3 إلى v2.6. كثير من الأنظمة تضع الرقم كاملًا في المكوّن 1، وبعضها يقسّمه على المكوّنات من 5 إلى 7."
       },
-      "example": "555-0100^PRN^PH"
+      "example": "^PRN^PH^^1^555^5550100"
     },
     "PID-14": {
       "nameAr": "رقم هاتف العمل",

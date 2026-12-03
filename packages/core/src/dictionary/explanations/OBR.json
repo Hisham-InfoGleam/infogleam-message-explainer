@@ -257,8 +257,8 @@
         "ar": "نوع العيّنة ومن أين أُخذت، مثل المصل أو موضع في الجسم."
       },
       "details": {
-        "en": "Components: specimen code^additives^collection method^body site^site modifier^collection modifier^specimen role. The first component often uses HL7 table 0070, for example SER for serum.",
-        "ar": "المكوّنات: رمز العيّنة^المواد المضافة^طريقة الجمع^موضع الجسم^مُعدِّل الموضع^مُعدِّل طريقة الجمع^دور العيّنة. يستخدم المكوّن الأول غالبًا جدول HL7 رقم 0070، مثل SER للمصل."
+        "en": "When the field has parts, the message view shows the name of each one. The first component often uses HL7 table 0070, for example SER for serum.",
+        "ar": "إذا كان للحقل أجزاء، يظهر اسم كل جزء منها في عرض الرسالة. يستخدم المكوّن الأول غالبًا جدول HL7 رقم 0070، مثل SER للمصل."
       },
       "versionNote": {
         "en": "Kept only for backward compatibility from v2.5 and withdrawn in v2.7. The SPM (specimen) segment replaces it.",
@@ -441,7 +441,7 @@
         { "code": "S", "en": "No results available; procedure scheduled, but not done", "ar": "لا نتائج؛ الإجراء مجدول ولم يُنفَّذ بعد" },
         { "code": "A", "en": "Some, but not all, results available", "ar": "بعض النتائج متاحة وليس كلها" },
         { "code": "P", "en": "Preliminary", "ar": "أولية" },
-        { "code": "C", "en": "Corrected, final", "ar": "مصحَّحة، نهائية" },
+        { "code": "C", "en": "Correction to results (in v2.9: corrected, final)", "ar": "تصحيح للنتائج (في الإصدار v2.9: مصحَّحة، نهائية)" },
         { "code": "R", "en": "Results stored; not yet verified", "ar": "النتائج محفوظة؛ لم يُتحقَّق منها بعد" },
         { "code": "F", "en": "Final results", "ar": "نتائج نهائية" },
         { "code": "X", "en": "No results available; Order canceled", "ar": "لا نتائج؛ أُلغي الطلب" },

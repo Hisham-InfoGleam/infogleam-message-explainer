@@ -1,10 +1,12 @@
 <!-- SPDX-License-Identifier: AGPL-3.0-only -->
 <!-- Copyright 2026 Hisham Alrashdan (InfoGleam) -->
 <script lang="ts">
-  import { fieldVersionWarning, type FieldDoc } from '@infogleam/message-explainer-core';
+  import { fieldVersionWarning, LATEST_VERSION, type FieldDoc } from '@infogleam/message-explainer-core';
   import { dirFor, format, type Lang, type Messages } from '../i18n';
+  import { sourceLine, tableCaption, type HintLine } from '../lib/codes';
   import { pick, repeatText, typeInfo } from '../lib/text';
-  import { codeNotes, codeRemoved, codeUntilTag, fieldStates, stateIndex, typeMarkVersion, type VersionView } from '../lib/versions';
+  import { fieldStates, showsWithdrawn, stateIndex, typeMarkVersion, type VersionView } from '../lib/versions';
+  import CodeTable from './CodeTable.svelte';
   import TypeMark from './TypeMark.svelte';
 
   interface Props {
@@ -18,17 +20,25 @@
     id: string;
     /** Show the data type. The panel header shows it already for a field. */
     showType?: boolean;
+    /**
+     * Show the code list of the field. Off when a component is selected:
+     * the panel then shows the component's own table, never this one.
+     */
+    showCodes?: boolean;
+    /** Calm hints about the codes in the field (see fieldHints). */
+    hints?: HintLine[];
   }
 
-  let { doc, lang, t, ver, codes, id, showType = true }: Props = $props();
+  let { doc, lang, t, ver, codes, id, showType = true, showCodes = true, hints = [] }: Props = $props();
 
   const info = $derived(typeInfo(doc, t));
   // The HL7 version of the data type, for the small mark beside it ('' for no mark).
   const markVersion = $derived(typeMarkVersion(doc));
+  // A field that HL7 v2.9 withdrew: a calm "withdrawn in v2.9" instead of the mark.
+  const withdrawn = $derived(showsWithdrawn(doc));
   const addedLater = $derived(fieldVersionWarning(doc, ver.warn) === 'added-later');
-  const showSince = $derived((doc.values ?? []).some((v) => v.since));
-  // Notes about codes in the message that are not in the version in use.
-  const notes = $derived(codeNotes(doc.values ?? [], codes, ver, t));
+  // The source of an External table, for a field without a code list.
+  const source = $derived(doc.values ? '' : sourceLine(doc.table, t, lang));
   // The version history, shown when the field history file has the field
   // and something changed between v2.3 and v2.9. Without it, there is none.
   const states = $derived(fieldStates(doc));
@@ -74,7 +84,12 @@
       <span>{t.hl7Name}: <bdi lang="en">{doc.name}</bdi></span>
     {/if}
     {#if info && showType}
-      <span>{t.dataType}: <bdi dir="ltr">{info}</bdi>{#if markVersion}<TypeMark version={markVersion} {t} />{/if}</span>
+      <span
+        >{t.dataType}: <bdi dir="ltr">{info}</bdi>{#if markVersion}<TypeMark version={markVersion} {t} />{:else if withdrawn}<span
+            class="withdrawn-note"
+            title={format(t.optTitle, { version: LATEST_VERSION })}>{format(t.withdrawnIn, { version: LATEST_VERSION })}</span
+          >{/if}</span
+      >
     {/if}
     {#if showType && doc.opt}
       <span class="tag" class:tag-warn={doc.opt === 'W'} title={format(t.optTitle, { version: ver.effective })}>
@@ -113,33 +128,14 @@
     <p>{t.example}: <code dir="ltr">{doc.example}</code></p>
   {/if}
 
-  {#if doc.values}
-    <table class="codes">
-      <caption>{doc.table ? format(t.codesFrom, { table: doc.table }) : t.codes}</caption>
-      <thead>
-        <tr>
-          <th>{t.code}</th>
-          <th>{t.meaning}</th>
-          {#if showSince}<th>{t.since}</th>{/if}
-        </tr>
-      </thead>
-      <tbody>
-        {#each doc.values as v, i (i)}
-          {@const inMessage = codes.includes(v.code)}
-          <tr class:current={inMessage}>
-            <td><code dir="ltr">{v.code}</code></td>
-            <td>
-              {lang === 'ar' ? v.ar : v.en}
-              {#if v.until}<span class="tag" class:tag-warn={codeRemoved(v, ver)}>{codeUntilTag(v, t)}</span>{/if}
-              {#if inMessage}<span class="tag tag-current">{t.inMessage}</span>{/if}
-            </td>
-            {#if showSince}<td dir="ltr">{v.since ?? ''}</td>{/if}
-          </tr>
-        {/each}
-      </tbody>
-    </table>
-    {#each notes as note, i (i)}
-      <p class="warning" role="note">{note}</p>
+  {#if showCodes}
+    {#if doc.values}
+      <CodeTable values={doc.values} caption={tableCaption(doc.table, t, lang)} {codes} {lang} {t} {ver} />
+    {:else if source}
+      <p class="code-source">{source}</p>
+    {/if}
+    {#each hints as h, i (i)}
+      <p class="hint code-hint" role="note">{#if h.places}<bdi dir="ltr">{h.places}</bdi>{': '}{/if}{h.text}</p>
     {/each}
   {/if}
 </div>

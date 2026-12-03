@@ -129,12 +129,12 @@
       "nameAr": "رمز شدة الحساسية",
       "usage": "common",
       "summary": {
-        "en": "How severe the allergy is: severe, moderate, mild or unknown.",
-        "ar": "درجة شدة الحساسية: شديدة أو متوسطة أو خفيفة أو غير معروفة."
+        "en": "How severe the allergy is, for example severe, moderate or mild.",
+        "ar": "درجة شدة الحساسية، مثل شديدة أو متوسطة أو خفيفة."
       },
       "details": {
-        "en": "Coded field: code ^ text ^ coding system. Table 0128 is user-defined: HL7 suggests SV, MO, MI and U, and sites may add their own codes.",
-        "ar": "حقل مرمّز: الرمز ^ النص ^ نظام الترميز. وجدول الرموز 0128 يحدده المستخدم: يقترح HL7 الرموز SV وMO وMI وU، ويمكن لكل موقع إضافة رموزه."
+        "en": "Coded field: code ^ text ^ coding system. Table 0128 is user-defined: HL7 v2.9 suggests SV, MO, MI and U, and sites may add their own codes.",
+        "ar": "حقل مرمّز: الرمز ^ النص ^ نظام الترميز. وجدول الرموز 0128 يحدده المستخدم: يقترح HL7 v2.9 الرموز SV وMO وMI وU، ويمكن لكل موقع إضافة رموزه."
       },
       "versionNote": {
         "en": "Called Allergy Severity, with data type IS (a bare code), in v2.3 and v2.3.1. Coded types CE from v2.4 and CWE from v2.6.",

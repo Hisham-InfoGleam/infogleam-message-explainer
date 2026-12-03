@@ -169,6 +169,10 @@
   "example": "Sample value (not from your message)",
   "codes": "Common codes",
   "codesFrom": "Common codes from HL7 table {table}",
+  "codesUser": "Codes HL7 suggests for user-defined table {table}",
+  "codesExternal": "Table {table}: {source}",
+  "hintTwoLetters": "Two letters. In HL7 v{version}, table {table} uses the three-letter ISO 3166 codes, for example USA instead of US. Many systems send two letters, so check what the receiver expects.",
+  "hintNotInTable": "This code is not in HL7 table {table} (v{version}).",
   "code": "Code",
   "meaning": "Meaning",
   "since": "Since",
@@ -207,7 +211,7 @@
     "sourceLabel": "Source",
     "line": "Line {line}",
     "wholeMessage": "Whole message",
-    "notChecked": "Not checked yet: codes, segment order, parts inside fields, lengths, conditional rules and local rules (the interface spec of your partner).",
+    "notChecked": "Not checked yet: most codes, segment order, parts inside fields, lengths, conditional rules and local rules (the interface spec of your partner).",
     "pickVersion": "Pick {pick} in \"Explain as version\" to check the fields too.",
     "pickAny": "a version",
     "pickOne": "v{version}",
@@ -221,6 +225,7 @@
     "toolRule": "The tool's own rule, not an HL7 rule.",
     "sourceText": "HL7 v{version}, chapter {chapter}, {topic}",
     "sourceAll": "HL7 v2.3 to v2.9, chapter {chapter}, {topic}",
+    "sourceTable": "HL7 v{version}, chapter 2C, table {table}",
     "topics": {
       "fields": "{segment} attribute table",
       "dataType": "data type {type}",
@@ -280,12 +285,14 @@
       "D4-point": "From v2.8 a digit must come before the decimal point: write 0.5, not .5.",
       "D5-format": "The value is not a whole number of 0 or more (data type SI).",
       "D5-range": "From v2.5 a sequence ID (SI) is a number from 0 to 9999.",
+      "C1": "The country code has two letters. In HL7 v{latest}, table {table} uses the three-letter ISO 3166 codes, for example USA instead of US.",
+      "C2": "This code is not in HL7 table {table} (v{latest}).",
       "G1": "A local segment (Z-segment). HL7 allows it. The tool cannot check it. Lines with this segment: {count}.",
       "G2": "The tool does not check this segment yet. Lines with this segment: {count}."
     },
     "rules": {
       "S1": "Every HL7 message starts with the MSH segment. Its first characters set the delimiters for the rest of the message. A batch file may start with FHS or BHS, and then hold messages that each start with MSH.",
-      "S2": "MSH-2 lists the special characters: component (^), repetition (~), escape (\\), sub-component (&), and in newer versions the truncation character (#). The number changes by version: v2.3 to v2.6 allow 2 to 4 (the escape and sub-component characters may be left out), v2.7 defines 4, and v2.8 and later define 5.",
+      "S2": "MSH-2 lists the special characters: component (^), repetition (~), escape (\\), sub-component (&), and in newer versions the truncation character (#). The number changes by version: v2.3 to v2.6 allow 2 to 4 (the escape and sub-component characters may be left out). v2.7 adds the truncation character, but its MSH-2 definition still says 4, so the tool accepts 4 or 5. v2.8 and later define 5.",
       "S3a": "HL7 segment names have exactly 3 characters. The name is the first 3 characters of the segment.",
       "S3b": "All segment names that HL7 defines use capital letters and digits. This is the tool's own rule, not a written HL7 rule.",
       "S4": "HL7 ends every segment with a carriage return (CR, hex 0D), in every version. The standard does not allow LF or CRLF. Many files and engines use LF anyway, so the tool shows this as a note.",
@@ -308,6 +315,8 @@
       "D3": "A TM value is HH[MM[SS[.SSSS]]] with an optional time zone, on a 24-hour clock. The hour and minute limits come from the 24-hour clock, not from a written range.",
       "D4": "An NM value is an optional + or -, digits, and an optional decimal point. From v2.8 a digit must come before the decimal point.",
       "D5": "An SI value is a whole number of 0 or more. From v2.5 it has at most 4 digits, so it goes from 0 to 9999.",
+      "C1": "HL7 v2.9 says that a country code (table 0399) uses the three-letter form of ISO 3166, for example USA. Many systems send the two-letter form, such as US. Check which form the receiver expects.",
+      "C2": "HL7 defines the codes of an HL7 table. For some small tables, the tool knows every code that HL7 v2.9 lists. A site may add local codes to an HL7 table, so a code that is not in the list can still be right. Check it with the other side.",
       "G1": "Segment names that start with Z are for local use. HL7 never defines them, so the tool cannot know their fields.",
       "G2": "The tool explains and checks MSH, EVN, PID, PV1, NK1, ORC, OBR, OBX, AL1 and DG1. Other segments are shown but not checked. This is about the tool, not an HL7 rule."
     }

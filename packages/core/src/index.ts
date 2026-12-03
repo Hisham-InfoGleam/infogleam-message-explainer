@@ -28,8 +28,10 @@ export { MASK_RULES, MASKED_FIELDS, maskMessage } from './mask.js';
 export type { MaskChange, MaskResult } from './mask.js';
 export { DOCUMENTED_SEGMENTS, getFieldDoc, getSegmentDoc } from './dictionary.js';
 export type { CodeValue, FieldDoc, LocalText, SegmentDoc, Usage } from './dictionary.js';
-export { dataTypeKind, getComponentDoc, getDataTypeDoc, MISSING_DATA_TYPES, partNamesType } from './datatypes.js';
-export type { ComponentDoc, DataTypeDoc, DataTypeKind, PartNames } from './datatypes.js';
+export { dataTypeKind, getComponentDoc, getDataTypeDoc, MISSING_DATA_TYPES, obxValueType, partNamesType } from './datatypes.js';
+export type { ComponentDoc, DataTypeDoc, DataTypeKind, PartNames, SegmentRef } from './datatypes.js';
+export { codeHint, COUNTRY_TABLE, fieldCodeHints, getTableDoc, partTable, TABLE_TYPES } from './tables.js';
+export type { CodeHint, CodeHintAt, TableDoc, TableType } from './tables.js';
 export {
   getFieldHistory,
   getFieldVersion,

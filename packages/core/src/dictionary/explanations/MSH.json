@@ -202,6 +202,11 @@
           "ar": "إرسال رسالة ملاحظة (نتيجة) دون طلب مسبق"
         },
         {
+          "code": "ORM",
+          "en": "Order message (deprecated in v2.9)",
+          "ar": "رسالة طلب (متروكة في v2.9)"
+        },
+        {
           "code": "OML",
           "en": "Laboratory order message",
           "ar": "رسالة طلب مختبر",
@@ -237,11 +242,6 @@
           "code": "BAR",
           "en": "Add/change billing account",
           "ar": "إضافة حساب فوترة أو تعديله"
-        },
-        {
-          "code": "MFN",
-          "en": "Master files notification",
-          "ar": "إشعار الملفات الرئيسية (Master Files)"
         },
         {
           "code": "QBP",
@@ -280,8 +280,8 @@
         "ar": "يبيّن هل الرسالة بيانات تشغيل فعلي أم تدريب أم تصحيح أخطاء، ليعالجها المستقبِل بالشكل الصحيح."
       },
       "details": {
-        "en": "PT (processing type) data type: processing ID ^ processing mode. Component 1 uses table 0103. Component 2 (table 0207) may be empty, which means current processing; A means archive, R restore from archive, I initial load, T current data sent at intervals.",
-        "ar": "نوع البيانات PT (نوع المعالجة): معرّف المعالجة ^ نمط المعالجة. يستخدم المكوّن 1 جدول الرموز 0103. أما المكوّن 2 (جدول الرموز 0207) فقد يكون فارغًا، ويعني ذلك المعالجة الحالية، وA تعني الأرشفة، وR الاسترجاع من الأرشيف، وI التحميل الأولي، وT بيانات حالية تُرسل على فترات."
+        "en": "PT (processing type) data type: processing ID ^ processing mode. Component 1 uses table 0103. Component 2 (table 0207) may be empty, which means current processing. In v2.9 its codes are A archive, R restore from archive, I initial load and T current data sent at intervals.",
+        "ar": "نوع البيانات PT (نوع المعالجة): معرّف المعالجة ^ نمط المعالجة. يستخدم المكوّن 1 جدول الرموز 0103. أما المكوّن 2 (جدول الرموز 0207) فقد يكون فارغًا، ويعني ذلك المعالجة الحالية. ورموزه في الإصدار v2.9 هي: A للأرشفة، وR للاسترجاع من الأرشيف، وI للتحميل الأولي، وT لبيانات حالية تُرسل على فترات."
       },
       "tip": {
         "en": "Make test systems send T and production send P. Many receivers reject or quietly ignore messages whose MSH-11 does not match their environment.",
@@ -541,8 +541,8 @@
         "ar": "ترميز المحارف في الرسالة، مثل ASCII أو UTF-8. والحقل الفارغ يعني ASCII العادي ذا 7 بتات."
       },
       "details": {
-        "en": "Values come from table 0211. The first repetition is the default encoding of the whole message. Later repetitions name extra character sets used in ST, TX and FT text fields. 8859/6 covers Arabic letters; UNICODE UTF-8 covers all languages.",
-        "ar": "القيم من جدول الرموز 0211. التكرار الأول هو الترميز الافتراضي للرسالة كلها، والتكرارات التالية تذكر مجموعات محارف إضافية تُستخدم في حقول النص ST وTX وFT. وتغطي 8859/6 الحروف العربية، ويغطي UNICODE UTF-8 جميع اللغات."
+        "en": "Values come from table 0211. The first repetition is the default encoding of the whole message. In v2.9, later repetitions name extra character sets used in ST, TX and FT text fields. 8859/6 covers Arabic letters; UNICODE UTF-8 covers all languages.",
+        "ar": "القيم من جدول الرموز 0211. التكرار الأول هو الترميز الافتراضي للرسالة كلها، وفي الإصدار v2.9 تذكر التكرارات التالية مجموعات محارف إضافية تُستخدم في حقول النص ST وTX وFT. وتغطي 8859/6 الحروف العربية، ويغطي UNICODE UTF-8 جميع اللغات."
       },
       "versionNote": {
         "en": "Plain UNICODE is deprecated since v2.5. From v2.8, when UNICODE UTF-8 is used it must be the only value, with no byte order mark (BOM).",

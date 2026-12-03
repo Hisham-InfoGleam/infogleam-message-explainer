@@ -243,3 +243,90 @@ describe('getSegmentDoc', () => {
     expect(getSegmentDoc('__proto__')).toBeUndefined();
   });
 });
+
+describe('facts of HL7 v2.9 in the field docs', () => {
+  it('marks the fields that HL7 v2.9 withdrew, and only those', () => {
+    const withdrawn: string[] = [];
+    for (const segment of DOCUMENTED_SEGMENTS) {
+      for (let field = 1; ; field++) {
+        const doc = getFieldDoc(segment, field);
+        if (!doc) break;
+        if (doc.withdrawnInLatest) withdrawn.push(doc.id);
+        else expect(doc.withdrawnInLatest, doc.id).toBeUndefined();
+      }
+    }
+    expect(withdrawn).toHaveLength(50);
+    for (const id of ['EVN-1', 'PID-4', 'PID-13', 'PID-14', 'PID-20', 'NK1-5', 'NK1-6', 'OBR-6', 'OBR-14', 'OBR-15', 'AL1-6', 'DG1-2', 'ORC-22']) {
+      expect(withdrawn, id).toContain(id);
+    }
+    for (const id of ['MSH-9', 'PID-3', 'PID-11', 'NK1-4', 'NK1-32', 'OBR-25', 'PV1-2']) expect(withdrawn, id).not.toContain(id);
+    // A fact of v2.9: the mark stays when a version is picked.
+    expect(getFieldDoc('PID', 13, '2.5.1')?.withdrawnInLatest).toBe(true);
+    expect(getFieldDoc('PID', 11, '2.5.1')?.withdrawnInLatest).toBeUndefined();
+  });
+
+  it('lists ORM in MSH-9, as deprecated in v2.9, and keeps 12 codes', () => {
+    const values = getFieldDoc('MSH', 9)?.values ?? [];
+    expect(values).toHaveLength(12);
+    const orm = values.find((v) => v.code === 'ORM');
+    expect(orm?.en).toBe('Order message (deprecated in v2.9)');
+    expect(orm?.ar).toContain('v2.9');
+    expect(orm?.since).toBeUndefined();
+    expect(orm?.until).toBeUndefined();
+    expect(values.map((v) => v.code)).not.toContain('MFN');
+  });
+
+  it('describes the telephone number (XTN) of v2.9, with the new example', () => {
+    for (const [segment, field] of [
+      ['PID', 13],
+      ['NK1', 5],
+    ] as const) {
+      const doc = getFieldDoc(segment, field);
+      expect(doc?.example, doc?.id).toBe('^PRN^PH^^1^555^5550100');
+      expect(doc?.details?.en, doc?.id).toContain('5 to 7 country code, area code and local number');
+      expect(doc?.details?.en, doc?.id).toContain('Component 1 (number as text) is withdrawn in v2.9, but many systems still send it.');
+      expect(doc?.details?.ar, doc?.id).toContain('v2.9');
+    }
+  });
+
+  it('names the country table 0399 in the address texts', () => {
+    for (const [segment, field] of [
+      ['PID', 11],
+      ['NK1', 4],
+      ['NK1', 32],
+      ['ORC', 22],
+    ] as const) {
+      const doc = getFieldDoc(segment, field);
+      expect(doc?.details?.en, doc?.id).toContain('(table 0399: the three-letter ISO 3166 code, for example USA)');
+      expect(doc?.details?.ar, doc?.id).toContain('0399');
+      expect(doc?.details?.ar, doc?.id).toContain('USA');
+    }
+  });
+
+  it('states the other changed texts as facts of v2.9', () => {
+    const cases: [string, number, 'summary' | 'details' | 'tip', string][] = [
+      ['MSH', 11, 'details', 'In v2.9 its codes are A archive, R restore from archive, I initial load and T current data sent at intervals.'],
+      ['MSH', 18, 'details', 'In v2.9, later repetitions name extra character sets used in ST, TX and FT text fields.'],
+      ['PID', 5, 'details', 'In v2.9, more repetitions can hold other names.'],
+      ['PID', 7, 'tip', 'in v2.9, PID-32 can flag this.'],
+      ['PV1', 2, 'details', 'In v2.9, N (not applicable) is used when there is no real visit'],
+      ['PV1', 10, 'details', 'In v2.9, table 0069 has only a few suggested codes'],
+      ['PV1', 19, 'details', 'HL7 v2.9 strongly recommends filling components 4 and 5.'],
+      ['AL1', 4, 'summary', 'How severe the allergy is, for example severe, moderate or mild.'],
+      ['AL1', 4, 'details', 'HL7 v2.9 suggests SV, MO, MI and U'],
+      ['DG1', 1, 'tip', 'and, in v2.9, DG1-20 for a stable diagnosis ID.'],
+      ['DG1', 2, 'details', 'HL7 gives no suggested values for table 0053.'],
+      ['OBR', 15, 'details', 'the message view shows the name of each one. The first component often uses HL7 table 0070'],
+    ];
+    for (const [segment, field, key, text] of cases) {
+      const pair = getFieldDoc(segment, field)?.[key];
+      expect(pair?.en, `${segment}-${field} ${key}`).toContain(text);
+      expect(pair?.ar, `${segment}-${field} ${key}`).toMatch(ARABIC);
+    }
+    expect(getFieldDoc('OBR', 15)?.details?.en).not.toContain('specimen code^additives');
+    expect(getFieldDoc('AL1', 4)?.summary?.en).not.toContain('unknown');
+    const corrected = getFieldDoc('OBR', 25)?.values?.find((v) => v.code === 'C');
+    expect(corrected?.en).toBe('Correction to results (in v2.9: corrected, final)');
+    expect(getFieldDoc('OBR', 25)?.values?.some((v) => v.code === 'M')).toBe(false);
+  });
+});

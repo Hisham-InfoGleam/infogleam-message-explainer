@@ -100,13 +100,14 @@ function checkAllParts(m: ParsedMessage, version: string, where: string): string
           }
           if (ci.value !== comp.value) problems.push(`${key}: value`);
           if (ci.path.label !== safePath(seg, f.position, rep.index, comp.position).label) problems.push(`${key}: label`);
-          if (ci.compDoc !== getComponentDoc(seg.name, f.position, comp.position, undefined, version)) problems.push(`${key}: comp doc`);
+          // The parsed segment: OBX-5 has the part names of the data type in OBX-2.
+          if (ci.compDoc !== getComponentDoc(seg, f.position, comp.position, undefined, version)) problems.push(`${key}: comp doc`);
           if (ci.fieldLabel !== safePath(seg, f.position).label) problems.push(`${key}: field label`);
           comp.subComponents.forEach((sub, s) => {
             const ssel = { ...sel, sub: s + 1 };
             const si = partInfo(m, ssel, version);
             if (si?.value !== sub) problems.push(`${key}.${s + 1}: value`);
-            if (si && si.subDoc !== getComponentDoc(seg.name, f.position, comp.position, s + 1, version)) problems.push(`${key}.${s + 1}: sub doc`);
+            if (si && si.subDoc !== getComponentDoc(seg, f.position, comp.position, s + 1, version)) problems.push(`${key}.${s + 1}: sub doc`);
             if (si && si.compLabel !== ci.path.label) problems.push(`${key}.${s + 1}: component label`);
           });
           // One past the last sub-component does not exist.

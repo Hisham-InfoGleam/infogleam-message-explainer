@@ -161,8 +161,8 @@
         "ar": "عنوان الشخص أو المنظمة المرتبطة بالمريض."
       },
       "details": {
-        "en": "Repeatable. Uses the same address components as PID-11: 1 street, 3 city, 5 postal code, 6 country, 7 address type.",
-        "ar": "حقل يتكرر. يستخدم مكوّنات العنوان نفسها في PID-11: 1 الشارع، و3 المدينة، و5 الرمز البريدي، و6 الدولة، و7 نوع العنوان."
+        "en": "Repeatable. Uses the same address components as PID-11: 1 street, 3 city, 5 postal code, 6 country (table 0399: the three-letter ISO 3166 code, for example USA), 7 address type.",
+        "ar": "حقل يتكرر. يستخدم مكوّنات العنوان نفسها في PID-11: 1 الشارع، و3 المدينة، و5 الرمز البريدي، و6 الدولة (جدول الرموز 0399: رمز ISO 3166 المكوّن من ثلاثة أحرف، مثل USA)، و7 نوع العنوان."
       },
       "versionNote": {
         "en": "Up to v2.6, the mailing address comes first, or the first repetition stays empty. HL7 removed this order rule in v2.7.",
@@ -178,8 +178,8 @@
         "ar": "أرقام هاتف الشخص المرتبط بالمريض."
       },
       "details": {
-        "en": "Repeatable; the main number comes first (or the first repetition stays empty). Uses the same components as PID-13: 1 number as text, 2 use code, 3 equipment type.",
-        "ar": "حقل يتكرر، ويأتي الرقم الرئيسي أولًا (أو يبقى التكرار الأول فارغًا). يستخدم مكوّنات PID-13 نفسها: 1 الرقم كنص، و2 رمز الاستخدام، و3 نوع الجهاز."
+        "en": "Repeatable; the main number comes first (or the first repetition stays empty). Same components as PID-13: 2 use code, 3 equipment type, 4 communication address, 5 to 7 country code, area code and local number. Component 1 (number as text) is withdrawn in v2.9, but many systems still send it.",
+        "ar": "حقل يتكرر، ويأتي الرقم الرئيسي أولًا (أو يبقى التكرار الأول فارغًا). يستخدم مكوّنات PID-13 نفسها: 2 رمز الاستخدام، و3 نوع الجهاز، و4 عنوان التواصل، و5 إلى 7 رمز الدولة ورمز المنطقة والرقم المحلي. والمكوّن 1 (الرقم كنص) سُحب في الإصدار v2.9، لكن أنظمة كثيرة ما زالت ترسله."
       },
       "versionNote": {
         "en": "Kept only for backward compatibility from v2.7 and withdrawn in v2.9; NK1-40 replaces it.",
@@ -189,7 +189,7 @@
         "en": "Still the usual contact phone field in v2.3 to v2.6 messages, and often the most important part of NK1 for emergency contacts.",
         "ar": "ما زال الحقل المعتاد لهاتف جهة الاتصال في رسائل الإصدارات من v2.3 إلى v2.6، وغالبًا هو أهم جزء في NK1 لجهات الاتصال في الطوارئ."
       },
-      "example": "555-0100^PRN^PH"
+      "example": "^PRN^PH^^1^555^5550100"
     },
     "NK1-6": {
       "nameAr": "رقم هاتف العمل",
@@ -965,8 +965,8 @@
         "ar": "عنوان الشخص المذكور في NK1-30."
       },
       "details": {
-        "en": "Repeatable. Uses the same address components as PID-11. Mostly used when the NK1 is an organization.",
-        "ar": "حقل يتكرر. يستخدم مكوّنات العنوان نفسها في PID-11. يُستخدم غالبًا عندما يمثل مقطع NK1 منظمة."
+        "en": "Repeatable. Uses the same address components as PID-11, so component 6 is the country (table 0399: the three-letter ISO 3166 code, for example USA). Mostly used when the NK1 is an organization.",
+        "ar": "حقل يتكرر. يستخدم مكوّنات العنوان نفسها في PID-11، فالمكوّن 6 هو الدولة (جدول الرموز 0399: رمز ISO 3166 المكوّن من ثلاثة أحرف، مثل USA). يُستخدم غالبًا عندما يمثل مقطع NK1 منظمة."
       },
       "versionNote": {
         "en": "Up to v2.6, the mailing address comes first when several are sent. HL7 removed this order rule in v2.7.",

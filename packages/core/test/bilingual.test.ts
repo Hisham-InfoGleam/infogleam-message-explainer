@@ -4,22 +4,33 @@
 // The English and Arabic explanations must say the same facts. The words
 // differ, but codes, numbers, field ids, versions and table numbers are
 // written the same way in both languages. This test finds them in each
-// text and compares the two lists. It does not check the wording.
+// text and compares the two lists. It does not check the wording. The
+// code lists and sources of v29-reference.json are checked the same way.
 
 import { readdirSync, readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 
 const dir = fileURLToPath(new URL('../src/dictionary/explanations/', import.meta.url));
+const referenceFile = fileURLToPath(new URL('../src/dictionary/v29-reference.json', import.meta.url));
 
 interface Pair {
   en: string;
   ar: string;
 }
 
-/** Every English and Arabic text pair in the explanation files, with its place. */
+/** Every English and Arabic text pair in the explanation files and the reference file, with its place. */
 function textPairs(): { where: string; pair: Pair; label?: boolean }[] {
   const out: { where: string; pair: Pair; label?: boolean }[] = [];
+  const reference = JSON.parse(readFileSync(referenceFile, 'utf8')) as {
+    tables: Record<string, { source?: Pair; values?: (Pair & { code: string })[] }>;
+  };
+  for (const [table, info] of Object.entries(reference.tables)) {
+    if (info.source) out.push({ where: `table ${table} source`, pair: info.source });
+    for (const v of info.values ?? []) {
+      out.push({ where: `table ${table} code ${v.code}`, pair: { en: v.en, ar: v.ar }, label: true });
+    }
+  }
   for (const file of readdirSync(dir).filter((f) => f.endsWith('.json'))) {
     const doc = JSON.parse(readFileSync(dir + file, 'utf8')) as Record<string, unknown> & {
       fields: Record<string, Record<string, unknown>>;

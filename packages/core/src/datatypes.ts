@@ -9,6 +9,7 @@
 import dataTypeList from './dictionary/hl7-datatypes.json' with { type: 'json' };
 import { getFieldDoc } from './dictionary.js';
 import { getFieldVersion, HISTORY_VERSIONS } from './history.js';
+import type { HL7Segment } from './types.js';
 
 export interface ComponentDoc {
   /** Id inside its data type, for example "XPN.1". */
@@ -100,10 +101,48 @@ export interface PartNames {
 }
 
 /**
+ * A segment name, for example "OBX", or a segment of a parsed message. With
+ * a parsed OBX segment, the parts of OBX-5 get the data type that OBX-2
+ * names (see obxValueType). With a name only, OBX-5 has the data type
+ * "varies" and its parts have no names.
+ */
+export type SegmentRef = string | HL7Segment;
+
+function segmentName(segment: SegmentRef): string {
+  return typeof segment === 'string' ? segment : segment.name;
+}
+
+/**
+ * The data type of OBX-5 in one OBX segment: the code in OBX-2, for example
+ * "CWE" or "NM". Undefined when OBX-2 is empty or does not look like a data
+ * type code (2 or 3 capital letters).
+ */
+export function obxValueType(segment: HL7Segment): string | undefined {
+  const code = segment.fields.find((f) => f.position === 2)?.repetitions[0]?.components[0]?.value.trim() ?? '';
+  return /^[A-Z]{2,3}$/.test(code) ? code : undefined;
+}
+
+/**
+ * The data type that a "varies" field has in a parsed segment: for OBX-5,
+ * the data type in OBX-2 when the tool knows it. Undefined otherwise.
+ */
+function variesType(segment: SegmentRef, field: number): string | undefined {
+  if (typeof segment === 'string' || segment.name !== 'OBX' || field !== 5) return undefined;
+  const code = obxValueType(segment);
+  const kind = code === undefined ? undefined : dataTypeKind(code);
+  return kind === 'composite' || kind === 'primitive' ? code : undefined;
+}
+
+/**
  * The data type whose component names the tool uses for a field, for
  * example partNamesType('PID', 5) is XPN. With a version, it is the field's
  * data type in getFieldDoc() for that version (the v2.9 data type when the
  * tool has no field facts for the version).
+ *
+ * OBX-5 has the data type "varies": OBX-2 names the data type of the
+ * value. With a parsed OBX segment, that data type is used, for example
+ * CWE. With a segment name only, the result is "varies", which has no
+ * names.
  *
  * In older versions, some fields have the general data type CM. Later
  * versions gave each of them a named data type with the same parts in the
@@ -112,12 +151,14 @@ export interface PartNames {
  * `from` says where it starts. Returns undefined when the field or its
  * data type is not known.
  */
-export function partNamesType(segment: string, field: number, version?: string): PartNames | undefined {
-  const dataType = getFieldDoc(segment, field, version)?.dataType;
+export function partNamesType(segment: SegmentRef, field: number, version?: string): PartNames | undefined {
+  const name = segmentName(segment);
+  const dataType = getFieldDoc(name, field, version)?.dataType;
   if (!dataType) return undefined;
+  if (dataType === 'varies') return { dataType: variesType(segment, field) ?? dataType };
   if (dataType !== 'CM' || version === undefined) return { dataType };
   const at = HISTORY_VERSIONS.indexOf(version.trim());
-  const later = getFieldVersion(segment, field, version)?.states.find(
+  const later = getFieldVersion(name, field, version)?.states.find(
     (s) => HISTORY_VERSIONS.indexOf(s.from) > at && dataTypeKind(s.dataType) === 'composite',
   );
   return later ? { dataType: later.dataType, from: later.from } : { dataType };
@@ -168,15 +209,16 @@ function componentOf(code: string | undefined, n: number | undefined): Component
  * is used (see partNamesType). Component names still follow HL7 v2.9, or
  * the last version that has the data type (CE, TS, TQ and SPS). For a field
  * with the general data type CM, the names of the later named data type are
- * used (see partNamesType). When the tool has no names for the data type
- * (for example VID), there is no result.
+ * used (see partNamesType). For OBX-5 in a parsed OBX segment, the names of
+ * the data type in OBX-2 are used. When the tool has no names for the data
+ * type (for example VID), there is no result.
  *
  * The repetition does not matter, so it is not a parameter. Returns
  * undefined when the field, the data type or the position is not known.
  * It never throws.
  */
 export function getComponentDoc(
-  segment: string,
+  segment: SegmentRef,
   field: number,
   comp: number,
   sub?: number,

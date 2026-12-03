@@ -141,11 +141,12 @@ export function partInfo(
     path: safePath(segment, sel.field, sel.rep, sel.comp, sel.sub),
     fieldDoc: getFieldDoc(name, sel.field, version),
     fieldLabel: safePath(segment, sel.field).label,
-    compDoc: sel.comp !== undefined ? getComponentDoc(name, sel.field, sel.comp, undefined, version) : undefined,
+    // The parsed segment: OBX-5 gets the part names of the data type in OBX-2.
+    compDoc: sel.comp !== undefined ? getComponentDoc(segment, sel.field, sel.comp, undefined, version) : undefined,
     compLabel: sel.comp !== undefined ? safePath(segment, sel.field, sel.rep, sel.comp).label : '',
     subDoc:
       sel.comp !== undefined && sel.sub !== undefined
-        ? getComponentDoc(name, sel.field, sel.comp, sel.sub, version)
+        ? getComponentDoc(segment, sel.field, sel.comp, sel.sub, version)
         : undefined,
     codes: fieldCodes(field),
   };

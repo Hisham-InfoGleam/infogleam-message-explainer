@@ -1,12 +1,14 @@
 <!-- SPDX-License-Identifier: AGPL-3.0-only -->
 <!-- Copyright 2026 Hisham Alrashdan (InfoGleam) -->
 <script lang="ts">
-  import { dataTypeKind, partNamesType, type ParsedMessage } from '@infogleam/message-explainer-core';
+  import { dataTypeKind, LATEST_VERSION, partNamesType, type ParsedMessage } from '@infogleam/message-explainer-core';
   import { format, type Lang, type Messages } from '../i18n';
+  import { fieldHints, partCodes } from '../lib/codes';
   import { maskKey } from '../lib/rows';
   import { partInfo, type Selection } from '../lib/selection';
   import { fieldName, repeatText, splitTemplate } from '../lib/text';
-  import { laterValues, typeMarkVersion, type VersionView } from '../lib/versions';
+  import { laterValues, showsWithdrawn, typeMarkVersion, type VersionView } from '../lib/versions';
+  import CodeTable from './CodeTable.svelte';
   import FieldPanel from './FieldPanel.svelte';
   import Icon from './Icon.svelte';
   import TypeMark from './TypeMark.svelte';
@@ -42,7 +44,13 @@
   const typeCode = $derived(isPart ? (partDoc?.dataType ?? '') : (doc?.dataType ?? ''));
   const typeMeaning = $derived(Object.hasOwn(t.typeGloss, typeCode) ? t.typeGloss[typeCode as keyof Messages['typeGloss']] : '');
   // The HL7 version of that data type, for the small mark beside it ('' for no mark).
-  const markVersion = $derived(doc && typeCode ? typeMarkVersion(doc, info?.sel.comp, info?.sel.sub) : '');
+  const markVersion = $derived(doc && typeCode ? typeMarkVersion(doc, info?.sel.comp, info?.sel.sub, info?.segment) : '');
+  // A field that HL7 v2.9 withdrew: a calm "withdrawn in v2.9" instead of the mark.
+  const withdrawn = $derived(doc && !isPart ? showsWithdrawn(doc) : false);
+  // The code table of a clicked component: its own table, never the field's.
+  const codeTable = $derived(info && isPart ? partCodes(info, t, lang) : undefined);
+  // Calm hints about the codes of a clicked field.
+  const hints = $derived(info && !isPart ? fieldHints(info.segment, info.field, t) : []);
   const repeat = $derived(doc && !isPart ? repeatText(doc.max, t) : '');
   // The field has components in this message, or a component is selected.
   const hasParts = $derived(
@@ -52,7 +60,7 @@
   );
   // Where the part names come from. For a field with the general data type
   // CM they come from the named data type that HL7 gave the field later.
-  const partTypes = $derived(doc && hasParts ? partNamesType(doc.segment, doc.field, doc.version) : undefined);
+  const partTypes = $derived(doc && info && hasParts ? partNamesType(info.segment, doc.field, doc.version) : undefined);
   const noNames = $derived(
     doc && hasParts && !partTypes?.from && dataTypeKind(doc.dataType) === 'unknown' ? doc.dataType : '',
   );
@@ -121,7 +129,10 @@
         <span>
           {t.dataType}:
           <bdi dir="ltr">{typeCode}</bdi>{#if typeMeaning}&nbsp;({typeMeaning}){/if}
-          {#if markVersion}<TypeMark version={markVersion} {t} />{/if}
+          {#if markVersion}<TypeMark version={markVersion} {t} />{:else if withdrawn}<span
+              class="withdrawn-note"
+              title={format(t.optTitle, { version: LATEST_VERSION })}>{format(t.withdrawnIn, { version: LATEST_VERSION })}</span
+            >{/if}
           {#each laterTypes as c (c.from)}
             <span class="xp-dot" aria-hidden="true">·</span>
             {@render later(t.typeFrom, 'type', c.value, c.from)}
@@ -166,6 +177,19 @@
     </div>
   {/if}
 
+  {#if codeTable}
+    <div class="xp-block xp-codes">
+      {#if codeTable.values}
+        <CodeTable values={codeTable.values} caption={codeTable.caption} codes={[codeTable.code]} {lang} {t} {ver} />
+      {:else}
+        <p class="code-source">{codeTable.caption}</p>
+      {/if}
+      {#if codeTable.hint}
+        <p class="hint code-hint" role="note">{codeTable.hint}</p>
+      {/if}
+    </div>
+  {/if}
+
   {#if isPart}
     {#if info.fieldDoc}
       <h3 class="xp-about">
@@ -176,7 +200,17 @@
   {/if}
 
   {#if info.fieldDoc}
-    <FieldPanel doc={info.fieldDoc} {lang} {t} {ver} codes={info.codes} id="xp-field" showType={isPart} />
+    <FieldPanel
+      doc={info.fieldDoc}
+      {lang}
+      {t}
+      {ver}
+      codes={info.codes}
+      id="xp-field"
+      showType={isPart}
+      showCodes={!isPart}
+      {hints}
+    />
   {:else}
     <p class="hint">{t.noExplanation}</p>
   {/if}

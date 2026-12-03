@@ -54,7 +54,8 @@ describe('segmentGroups', () => {
             const value = p.level === 1 ? comp?.value : comp?.subComponents[p.sel.sub! - 1];
             if (p.value !== value) problems.push(`${where} ${p.label}: value`);
             if (p.level === 2 && (comp?.subComponents.length ?? 0) < 2) problems.push(`${where} ${p.label}: a sub row for one sub-component`);
-            const doc = getComponentDoc(seg.name, f.position, p.sel.comp!, p.level === 2 ? p.sel.sub : undefined, version);
+            // The parsed segment: OBX-5 has the part names of the data type in OBX-2.
+            const doc = getComponentDoc(seg, f.position, p.sel.comp!, p.level === 2 ? p.sel.sub : undefined, version);
             if (p.compDoc !== doc) problems.push(`${where} ${p.label}: component doc`);
           }
         });

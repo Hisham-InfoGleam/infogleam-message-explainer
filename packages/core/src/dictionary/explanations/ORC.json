@@ -555,8 +555,8 @@
         "ar": "عنوان المنشأة الصحية التي قدّمت الطلب."
       },
       "details": {
-        "en": "It uses the XAD data type: 1 street, 3 city, 4 state or province, 5 postal code, 6 country. The field may repeat.",
-        "ar": "يستخدم نوع البيانات XAD: 1 الشارع، 3 المدينة، 4 الولاية أو المحافظة، 5 الرمز البريدي، 6 الدولة. ويجوز تكرار الحقل."
+        "en": "It uses the XAD data type: 1 street, 3 city, 4 state or province, 5 postal code, 6 country (table 0399: the three-letter ISO 3166 code, for example USA). The field may repeat.",
+        "ar": "يستخدم نوع البيانات XAD: 1 الشارع، 3 المدينة، 4 الولاية أو المحافظة، 5 الرمز البريدي، 6 الدولة (جدول الرموز 0399: رمز ISO 3166 المكوّن من ثلاثة أحرف، مثل USA). ويجوز تكرار الحقل."
       },
       "versionNote": {
         "en": "Kept only for backward compatibility from v2.7 and withdrawn in v2.9. Newer messages use the PRT (participation) segment.",

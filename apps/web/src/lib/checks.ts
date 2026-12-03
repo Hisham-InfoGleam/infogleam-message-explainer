@@ -171,6 +171,9 @@ function sentence(f: CheckFinding, c: CheckTexts, result: CheckResult): string {
     fields: (facts.fields ?? []).join(', '),
     last: facts.lastField ?? 0,
     defined: version !== undefined && compareVersions(version, '2.8') >= 0 ? 5 : 4,
+    // C1, C2: the code table and the version of the code tables (v2.9).
+    table: facts.table ?? '',
+    latest: LATEST_VERSION,
   };
   const template = text(c.sentences, sentenceKey(f)) ?? text(c.sentences, f.id) ?? '';
   let out = format(template, vars);
@@ -185,8 +188,12 @@ function sentence(f: CheckFinding, c: CheckTexts, result: CheckResult): string {
   return out;
 }
 
+/** Checks of codes. They use the HL7 v2.9 code tables, whatever the version. */
+const CODE_CHECKS: ReadonlySet<string> = new Set(['C1', 'C2']);
+
 function source(f: CheckFinding, c: CheckTexts, version: string | undefined): string {
   if (TOOL_RULES.has(f.id)) return c.toolRule;
+  if (CODE_CHECKS.has(f.id)) return format(c.sourceTable, { version: LATEST_VERSION, table: f.facts.table ?? '' });
   const segment = f.position?.segment ?? '';
   let chapter = '2';
   let topic = text(c.topics, f.id) ?? '';

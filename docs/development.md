@@ -55,8 +55,13 @@ The core tests check:
 - `version-matrix.test.ts`: every field in every version from 2.3 to 2.9,
   and bad versions such as `2.2` or `abc`.
 - `version-detection.test.ts`: the version in `MSH-12`, in many forms.
-- `bilingual.test.ts`: the English and Arabic explanations have the same
-  codes, numbers, field ids, versions and table numbers.
+- `bilingual.test.ts`: the English and Arabic explanations (and the code
+  lists and sources in `v29-reference.json`) have the same codes, numbers,
+  field ids, versions and table numbers.
+- `tables.test.ts`: `v29-reference.json` (a v2.9 type for every table that
+  the tool shows, the short and the complete lists, the sources, the
+  component tables and the withdrawn fields), and `getTableDoc()`,
+  `partTable()`, `codeHint()` and `fieldCodeHints()`.
 - `fuzz.test.ts`: thousands of random made-up messages for the parser, the
   rebuild, the mask and the paths. `random-message.ts` builds them from a
   seed, so each run checks the same messages. A failing check names its
@@ -93,8 +98,11 @@ sample replaces the text in the box (`isOwnText()`).
 `segment-ends.test.ts` checks how the page finds segment ends written as
 the text `\r` or `\n`, and how it changes them into real ones.
 `versions.test.ts` checks the version choice, the line under the message
-view (`referenceLine()`) and the **v2.9** mark beside a data type
-(`typeMarkVersion()`). `links.test.ts` renders the links box with the
+view (`referenceLine()`), the **v2.9** mark beside a data type
+(`typeMarkVersion()`) and the text "withdrawn in v2.9"
+(`showsWithdrawn()`). `codes.test.ts` checks the caption of a code list by
+the table type, the code list of a clicked component and the calm hints
+about codes. `links.test.ts` renders the links box with the
 server side of Svelte (the Svelte plugin in `vitest.config.ts`): no box
 without links, and the right attributes with links.
 `npm run check` also type checks these tests.
@@ -118,8 +126,12 @@ tablet and desktop sizes in light and dark mode (with the contrast of the
 first screen's texts), and a message with 3,000 segments.
 `checks.spec.ts` tests the message checks: the summary and the list, the
 marks, a version change, the texts for checks that did not run, Arabic, a
-phone, the copied list and the network. Like the unit tests, the browser
-tests hold with and without fields in the field history file.
+phone, the copied list and the network. `codes.spec.ts` tests the code
+table of a clicked component, the captions by table type, the calm hints
+about codes, the text "withdrawn in v2.9" and the texts that state v2.9
+facts, in English and Arabic, on a wide screen and a phone. Like the unit
+tests, the browser tests hold with and without fields in the field
+history file.
 
 The tests use a browser that is already installed. They do not download
 one. Settings:
@@ -190,8 +202,10 @@ rules (phone numbers, emails, ID numbers) still apply to it.
 
 `packages/core/src/dictionary/` holds the field list (`hl7-fields.json`), the
 component names of the data types (`hl7-datatypes.json`), an optional file
-for the field facts of each version (`hl7-field-history.json`) and one
-explanation file per segment (`explanations/<SEG>.json`).
+for the field facts of each version (`hl7-field-history.json`), one
+explanation file per segment (`explanations/<SEG>.json`) and the HL7 v2.9
+facts that the tool adds (`v29-reference.json`: table types, component
+tables, short code lists and withdrawn fields).
 `npm run build:datatypes -w packages/core` rebuilds `hl7-datatypes.json` from
 HL7's source files.
 `packages/core/test/dictionary.test.ts` checks the shape and length of every
@@ -224,6 +238,11 @@ this edition (no fields). The code works with and without fields in it:
   (`CE`, `TS`, `TQ` and `SPS`, listed in `OLDER_TYPES`) and their parts,
   and for a field that the tool knows is withdrawn (the field list keeps
   the data type of an older version for it).
+- A field that HL7 v2.9 withdrew has `withdrawnInLatest: true` in
+  `getFieldDoc()` (the list `withdrawn` in `v29-reference.json`). When the
+  panel shows the v2.9 facts, such a field gets no mark, and its panel
+  shows the text "withdrawn in v2.9" instead (`showsWithdrawn()`). Its
+  components get no mark either.
 - The field checks (F and D) run only for a version with field facts. For
   v2.9 without the file, the checks that need to know whether a field is
   withdrawn, not used or kept for backward compatibility (F3, F4, F5) do not
@@ -232,6 +251,37 @@ this edition (no fields). The code works with and without fields in it:
 Tests that need fields in the file run only when it has them
 (`it.runIf(HAS_FIELD_HISTORY)`), and tests of the empty file run only when
 it is empty. So `npm test` passes in both cases.
+
+### Code tables
+
+`packages/core/src/tables.ts` reads `v29-reference.json`. Everything in it
+follows HL7 v2.9, whatever the message version:
+
+- `getTableDoc(table)`: the v2.9 type of a table (`HL7`, `User`,
+  `External` or `HL7-EXT`), whether its list holds every v2.9 code
+  (`complete`), the short code list and, for an External table, its
+  source. There is one list per table number: a table without a list in
+  the file uses the list of the first field with that table.
+- `partTable(segment, field, comp, sub?)`: the table of one part, by the
+  v2.9 data types. Component 1 of a coded field (`CWE`, `CNE`, `CE`), an
+  `HD` field or a field with a primitive data type has the field's table.
+  Another component has the table of its data type, for example `PID-3.5`
+  (`CX.5`) has 0203. For `OBX-5` in a parsed OBX segment, the data type in
+  `OBX-2` is used.
+- `codeHint(table, code)` and `fieldCodeHints(segment, field)`: the calm
+  hints. `two-letters` is a country code with two letters (table 0399).
+  `not-in-table` is a code that is not in a complete list of a v2.9 HL7
+  table. There is no hint for an empty value or `""`, and never a
+  `not-in-table` hint for a `User`, `External` or `HL7-EXT` table.
+
+The message checks C1 (two letters) and C2 (not in the table) use
+`fieldCodeHints()`. Both are notes. They run for every version and without
+one, because their sentences name v2.9.
+
+On the page, `apps/web/src/lib/codes.ts` gives the caption of a list by
+the table type (`tableCaption()`), the code list of a clicked component
+(`partCodes()`) and the hints of the field panel (`fieldHints()`).
+`CodeTable.svelte` draws a code list.
 
 The whole dictionary is bundled into the page (about 160 kB of
 gzip-compressed JavaScript in total). If the page grows past about 250 kB

@@ -5,11 +5,13 @@
 // - dictionary/hl7-fields.json: field name, data type and repeat rule
 //   (HL7 v2.9, Apache-2.0 data from HL7, see the NOTICE file)
 // - dictionary/explanations/<SEG>.json: our own English and Arabic text
+// - dictionary/v29-reference.json: the fields that HL7 v2.9 withdrew
 // For an older version, the name, data type, optionality and repeat rule
 // come from the field history (history.ts) when it has them. Otherwise the
 // v2.9 facts are used, and the doc says so (factsVersion).
 
 import fieldList from './dictionary/hl7-fields.json' with { type: 'json' };
+import reference from './dictionary/v29-reference.json' with { type: 'json' };
 import { getFieldVersion, HISTORY_VERSIONS, LATEST_VERSION, type FieldOpt } from './history.js';
 import { compareVersions } from './version.js';
 import AL1 from './dictionary/explanations/AL1.json' with { type: 'json' };
@@ -88,6 +90,12 @@ export interface FieldDoc {
   exists?: boolean;
   /** Field name in HL7 v2.9. Only set together with `version`. */
   latestName?: string;
+  /**
+   * True when HL7 v2.9 (LATEST_VERSION) withdrew the field: W in the v2.9
+   * segment attribute table. Only its number stays. The field list keeps a
+   * data type for such a field, often the one of an older version.
+   */
+  withdrawnInLatest?: boolean;
   /** Field name in Arabic. */
   nameAr?: string;
   usage?: Usage;
@@ -156,6 +164,9 @@ const TEXTS: Record<string, RawSegmentText> = { AL1, DG1, EVN, MSH, NK1, OBR, OB
 
 const USAGES: readonly Usage[] = ['common', 'sometimes', 'rare', 'legacy'];
 
+/** The fields that HL7 v2.9 withdrew, for example "PID-13". */
+const WITHDRAWN: ReadonlySet<string> = new Set(reference.withdrawn);
+
 /** Segments that have a field list. */
 export const DOCUMENTED_SEGMENTS: readonly string[] = Object.keys(FIELD_LIST);
 
@@ -183,6 +194,7 @@ function mergeField(segment: string, field: number, raw: RawField, text: RawFiel
     repeats: max === '*' || max > 1,
   };
   if (raw.otherNames?.length) doc.otherNames = raw.otherNames;
+  if (WITHDRAWN.has(raw.id)) doc.withdrawnInLatest = true;
   if (!text) return doc;
 
   const usage = USAGES.find((u) => u === text.usage);

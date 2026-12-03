@@ -39,6 +39,62 @@ All notable changes to this project are listed here.
   and the font, in English and Arabic, on wide screens and phones. The web
   unit tests now use the Svelte plugin, so a test can render a small
   component.
+- A clicked component now shows its own code table, with the code of the
+  message marked. For example, `MSH-9.2` shows HL7 table 0003 (event type)
+  with `A01` marked, `MSH-9.3` shows table 0354 (message structure) with
+  `ADT_A01` marked, and `PID-3.5`, `PID-13.2` and `PID-13.3` show the
+  tables 0203, 0201 and 0202. Before, a component showed the list of its
+  field, for example table 0076 for `MSH-9.2`. A component without a table
+  now shows no list.
+- New short code lists for the tables 0061, 0190, 0200, 0201, 0202, 0203,
+  0207, 0301, 0354, 0444 and 0465, in English and Arabic. A field and a
+  component with the same table share one list.
+- The caption of a code list now says what kind of table it is in HL7
+  v2.9: "Common codes from HL7 table 0003" (HL7 defines the codes), "Codes
+  HL7 suggests for user-defined table 0004" (each site may use its own
+  codes; for example the tables 0001, 0004 and 0069), or, for a table
+  defined outside HL7, its source and no list, for example "Table 0399:
+  ISO 3166 country codes with three letters".
+- Calm hints about codes, in the explanation panel and as notes in the
+  message checks (new checks C1 and C2):
+  - a country code with two letters, for example `US` in `PID-11.6`. HL7
+    v2.9 uses the three-letter ISO 3166 codes (table 0399), for example
+    `USA`.
+  - a code that is not in a small HL7 table whose codes the tool all
+    knows, for example table 0201 in `PID-13.2`.
+
+  They follow HL7 v2.9, so they show for every version. There is no hint
+  for an empty value or `""`, and none for a user-defined table.
+- Fields that HL7 v2.9 withdrew (50 fields of the 10 explained segments,
+  for example `PID-13` and `OBR-15`) now show "withdrawn in v2.9" instead
+  of the "v2.9" mark beside the data type.
+- `OBX-5`: the parts of a coded value now get the names of the data type
+  in `OBX-2`, for example `OBX-5.1` Identifier when `OBX-2` is `CWE`.
+- Text fixes, so that each sentence is true for HL7 v2.9 and adds nothing
+  about older versions:
+  - `MSH-11`, `MSH-18`, `PID-5`, `PID-7`, `PV1-2`, `PV1-10`, `PV1-19`,
+    `AL1-4` and `DG1-1` now say "in v2.9" where a fact belongs to v2.9.
+    `AL1-4` and `DG1-2` lost a part that depends on the version.
+  - `PID-13` and `NK1-5` now describe the telephone number of v2.9
+    (component 1, the number as text, is withdrawn in v2.9), with the new
+    example `^PRN^PH^^1^555^5550100`.
+  - `OBR-15` no longer lists its parts; the message view names them.
+  - The code C of `OBR-25` now reads "Correction to results (in v2.9:
+    corrected, final)".
+  - `PID-11`, `NK1-4`, `NK1-32` and `ORC-22` name the country table 0399
+    (three letters, for example USA).
+  - The "Why?" text of the `MSH-2` check (S2) now agrees with its sentence
+    about v2.7.
+- `MSH-9`: the code list now has `ORM` (order message, deprecated in
+  v2.9), so the message information bar gives `ORM^O01` messages a
+  meaning. `MFN` was taken out, to keep the list at 12 codes.
+- Nine codes that HL7 v2.9 keeps only for backward compatibility now say
+  so, for example `NET` (email address) in table 0201 and `GUID` in table
+  0301.
+- The README and SECURITY.md no longer say that the tool is in early
+  development.
+- Tests for all of this, in English and Arabic, on wide screens and
+  phones.
 
 ## 0.9.3 - 2026-11-23
 

@@ -32,8 +32,8 @@
         "ar": "نوع البيانات SI (معرّف التسلسل): عدد صحيح موجب يعدّ مقاطع DG1 في هذه الرسالة بدءًا من 1."
       },
       "tip": {
-        "en": "DG1-1 is not the diagnosis rank. Use DG1-15 for the primary diagnosis, and DG1-20 for a stable diagnosis ID.",
-        "ar": "الحقل DG1-1 ليس ترتيب أهمية التشخيص. استخدم DG1-15 لتحديد التشخيص الرئيسي، وDG1-20 لمعرّف ثابت للتشخيص."
+        "en": "DG1-1 is not the diagnosis rank. Use DG1-15 for the primary diagnosis and, in v2.9, DG1-20 for a stable diagnosis ID.",
+        "ar": "الحقل DG1-1 ليس ترتيب أهمية التشخيص. استخدم DG1-15 لتحديد التشخيص الرئيسي، وفي الإصدار v2.9 استخدم DG1-20 لمعرّف ثابت للتشخيص."
       },
       "example": "1"
     },
@@ -45,8 +45,8 @@
         "ar": "يذكر نظام الترميز الخاص برمز التشخيص. واليوم يوضع ذلك في المكوّن 3 من DG1-3."
       },
       "details": {
-        "en": "Table 0053 is user-defined, and HL7 gives no suggested values.",
-        "ar": "جدول الرموز 0053 يحدده المستخدم، ولا يقترح HL7 أي قيم له."
+        "en": "HL7 gives no suggested values for table 0053.",
+        "ar": "لا يقترح HL7 أي قيم لجدول الرموز 0053."
       },
       "versionNote": {
         "en": "Kept only for backward compatibility from v2.3, and withdrawn in v2.6.",

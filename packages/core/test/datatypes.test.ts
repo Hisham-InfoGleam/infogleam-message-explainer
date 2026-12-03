@@ -4,7 +4,7 @@
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
-import { getComponentDoc, getDataTypeDoc, MISSING_DATA_TYPES } from '../src/index.js';
+import { getComponentDoc, getDataTypeDoc, MISSING_DATA_TYPES, obxValueType, parseMessage, partNamesType } from '../src/index.js';
 
 const dictDir = fileURLToPath(new URL('../src/dictionary/', import.meta.url));
 
@@ -159,5 +159,46 @@ describe('getDataTypeDoc', () => {
     expect(getDataTypeDoc('xpn')).toBeUndefined();
     expect(getDataTypeDoc('constructor')).toBeUndefined();
     expect(getDataTypeDoc('')).toBeUndefined();
+  });
+});
+
+describe('OBX-5 with a parsed OBX segment', () => {
+  // A made-up OBX segment whose OBX-2 names the data type of OBX-5.
+  const obx = (type: string) =>
+    parseMessage(['MSH|^~\\&|A|B|C|D|20261108||ORU^R01|1|P|2.5.1', `OBX|1|${type}|T^Test^L||POS^Positive^L`].join('\r')).segments[1]!;
+
+  it('reads the data type in OBX-2', () => {
+    expect(obxValueType(obx('CWE'))).toBe('CWE');
+    expect(obxValueType(obx(' NM '))).toBe('NM');
+    for (const bad of ['', 'cwe', 'C', 'CWEX', 'C1']) expect(obxValueType(obx(bad)), bad).toBeUndefined();
+  });
+
+  it('gives OBX-5 the data type in OBX-2, and its part names', () => {
+    expect(partNamesType(obx('CWE'), 5)).toEqual({ dataType: 'CWE' });
+    expect(getComponentDoc(obx('CWE'), 5, 1)).toMatchObject({ id: 'CWE.1', name: 'Identifier' });
+    expect(getComponentDoc(obx('CWE'), 5, 2)).toMatchObject({ id: 'CWE.2', name: 'Text' });
+    expect(getComponentDoc(obx('CWE'), 5, 3)).toMatchObject({ id: 'CWE.3', name: 'Name of Coding System' });
+    expect(getComponentDoc(obx('CE'), 5, 2)).toMatchObject({ id: 'CE.2', name: 'Text' });
+    // A primitive data type: the type, but no parts.
+    expect(partNamesType(obx('NM'), 5)).toEqual({ dataType: 'NM' });
+    expect(getComponentDoc(obx('NM'), 5, 1)).toBeUndefined();
+  });
+
+  it('keeps "varies" with a segment name, an unknown or empty OBX-2, and for other fields', () => {
+    expect(partNamesType('OBX', 5)).toEqual({ dataType: 'varies' });
+    expect(getComponentDoc('OBX', 5, 1)).toBeUndefined();
+    for (const type of ['', 'ZZ', 'VID']) {
+      expect(partNamesType(obx(type), 5), type).toEqual({ dataType: 'varies' });
+      expect(getComponentDoc(obx(type), 5, 1), type).toBeUndefined();
+    }
+    // OBX-3 keeps its own data type.
+    expect(partNamesType(obx('NM'), 3)).toEqual({ dataType: 'CWE' });
+    expect(getComponentDoc(obx('NM'), 3, 2)).toMatchObject({ id: 'CWE.2' });
+  });
+
+  it('a parsed segment of another name works like its name', () => {
+    const pid = parseMessage('MSH|^~\\&|A|B|C|D|20261108||ADT^A01|1|P|2.5.1\rPID|1||1^^^A^MR').segments[1]!;
+    expect(getComponentDoc(pid, 3, 5)).toBe(getComponentDoc('PID', 3, 5));
+    expect(partNamesType(pid, 3)).toEqual(partNamesType('PID', 3));
   });
 });

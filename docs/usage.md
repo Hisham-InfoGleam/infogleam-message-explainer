@@ -121,6 +121,19 @@ purpose, by agreement. So the list says "differs from HL7", never "wrong".
   and `SI` (and `TS` and `TM` where a field has them), with the rules of
   the version (for example, from v2.8 a number needs a digit before the
   decimal point).
+- Some codes in these segments, with the HL7 v2.9 code tables. Both
+  checks give a note:
+  - a country code with two letters, for example `US` in `PID-11.6`. HL7
+    v2.9 uses the three-letter ISO 3166 codes (table 0399), for example
+    `USA`. Many systems send two letters, so check what the receiver
+    expects.
+  - a code that is not in a small HL7 table whose codes the tool all
+    knows, for example the use code in `PID-13.2` (table 0201). A site may
+    add local codes to an HL7 table, so such a code can still be right.
+
+  These two checks run for every version, and also without one, because
+  their text names v2.9. They skip an empty value and `""`. They never
+  look at the codes of user-defined tables.
 - Other segments get one note each: a local `Z` segment, or a segment the
   tool does not explain yet (for example `NTE`).
 
@@ -131,11 +144,13 @@ version**. When you pick another version, they run again.
   for HL7 v2.9. For another version, the field checks do not run, and the
   summary line and the list say so. The other checks still run, with the
   rules of that version.
-- The tool does not know which v2.9 fields are withdrawn (W), not used (X)
-  or kept only for backward compatibility (B), so it does not check them.
-  The list says so.
+- The checks do not look at the v2.9 fields that are withdrawn (W), not
+  used (X) or kept only for backward compatibility (B). The list says so.
+  The explanation panel still marks a field that v2.9 withdrew (see
+  [Field explanations](#field-explanations)).
 - When `MSH-12` is empty, unknown or older than 2.3 and you use Auto, only
-  the structure checks run. The field checks wait until you pick v2.9.
+  the structure checks and the two code checks run. The field checks wait
+  until you pick v2.9.
 
 **Each item** shows the level, the line, the position, the field name and
 one sentence. Click an item to open the explanation of that place. Click
@@ -158,9 +173,10 @@ position, field name and sentence).
 rules, versions and counts only. So you can paste the copied list into a
 ticket.
 
-**Not checked yet:** codes (table values), segment order and required
-segments, parts inside fields, lengths, conditional (C) rules, and local
-rules from your partner's interface spec.
+**Not checked yet:** most codes (table values; only the two code checks
+above run), segment order and required segments, parts inside fields,
+lengths, conditional (C) rules, and local rules from your partner's
+interface spec.
 
 ### The message view
 
@@ -199,6 +215,14 @@ example `PID-5.1 · Family Name — part of PID-5 Patient Name`. The panel
 then shows the component's data type and value, and the explanation of the
 field.
 
+When the component has its own code table in HL7 v2.9, the panel shows the
+common codes of that table, with the code of the message marked. For
+example, `MSH-9.2` (the event, such as `A01`) shows table 0003, `MSH-9.3`
+(the message structure, such as `ADT_A01`) shows table 0354, and `PID-3.5`
+(the identifier type, such as `MR`) shows table 0203. A component without
+a table shows no code list. The code list of the field is not repeated
+under a component.
+
 ### Field explanations
 
 The explanation of a field can show:
@@ -213,7 +237,10 @@ The explanation of a field can show:
 - **In real projects**: advice from practice. This is not part of the HL7
   standard.
 - An example value
-- Common codes from the HL7 table, with the code in this message highlighted
+- Common codes from the code table, with the code in this message
+  highlighted (see [Code tables](#code-tables))
+- A calm hint about a code, when it needs a second look (see
+  [Code tables](#code-tables))
 
 Field names, data types and rules are shown as in HL7 v2.9 (see
 **Explain as version**). On the Arabic page the field name stays in Arabic;
@@ -225,6 +252,42 @@ it as "Data type in HL7 v2.9". There is no mark when the tool cannot say
 which version a data type comes from: for the data types that v2.9 no
 longer has (`CE`, `TS`, `TQ` and `SPS`), for example `ORC-7` (`TQ`), and
 for their components.
+
+A field that HL7 v2.9 withdrew, for example `PID-13` (home phone number),
+shows the small text **withdrawn in v2.9** instead of the mark. Its
+components get no mark either. Only the number of such a field stays in
+HL7, so the numbers of the later fields do not change.
+
+### Code tables
+
+A code list belongs to an HL7 code table, for example table 0001 for
+`PID-8`. The caption says what kind of table it is in HL7 v2.9:
+
+| Caption | Kind of table |
+| --- | --- |
+| "Common codes from HL7 table 0003" | HL7 defines the codes. A site may add local codes. |
+| "Codes HL7 suggests for user-defined table 0004" | Each site may use its own codes. HL7 only suggests these. |
+| "Table 0399: ISO 3166 country codes with three letters" | Another organization defines the codes. There is no list. |
+
+A field and its component share one list when they use the same table, for
+example `EVN-1` and `MSH-9.2` (table 0003). The lists are short: they show
+common codes, not the whole table.
+
+Under the list, a calm hint can say that a code needs a second look. It
+is not a warning:
+
+- **Two letters.** A country code with two letters, for example `US` in
+  `PID-11.6`, `MSH-12.2` or `MSH-17`. HL7 v2.9 uses the three-letter ISO
+  3166 codes in table 0399, for example `USA`. Many systems send two
+  letters, so check what the receiver expects.
+- **Not in the table.** For a few small HL7 tables the list holds every
+  code of HL7 v2.9, for example table 0201 (`PID-13.2`). A code that is not
+  in such a list gets the hint "This code is not in HL7 table 0201
+  (v2.9)." A site may add local codes, so the code can still be right.
+
+There is no hint for an empty value, for `""`, or for a user-defined
+table. The hints follow HL7 v2.9 and show for every version. The message
+checks list the same places as notes.
 
 ### Component names
 

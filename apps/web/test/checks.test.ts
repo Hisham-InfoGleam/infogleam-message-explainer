@@ -89,6 +89,10 @@ const MESSAGES: { text: string; version?: string }[] = [
   // v2.9: the field checks run with and without the field history.
   { text: [MSH29, seg('PID', { 1: '10000', 5: 'QX^QX\\.br\\', 8: 'F~M', 25: '.5' }), 'AL1|-1||QX|||20261340|QX'].join('\r'), version: '2.9' },
   { text: [MSH29, seg('PV1', { 1: '1', 2: 'I', 45: '2026110825' }), 'OBX|1|TX|QX||QX\\.br\\QX'].join('\r'), version: '2.9' },
+  // Codes (C1, C2), with and without a version: a country code with two letters in PID-11.6, and
+  // a code that is not in the complete list of HL7 table 0038 (ORC-5).
+  { text: [MSH('2.5'), seg('PID', { 1: '1', 3: 'QX1', 5: 'QX^QX', 11: 'QX1^^QX^^QX^QX' }), seg('ORC', { 1: 'NW', 5: 'QX' })].join('\r') },
+  { text: [MSH29, seg('PID', { 1: '1', 3: 'QX1', 5: 'QX^QX', 11: 'QX1^^QX^^QX^QX' }), seg('ORC', { 1: 'NW', 5: 'QX' })].join('\r'), version: '2.9' },
 ];
 
 function run(text: string, version?: string): { m: ParsedMessage; r: CheckResult } {
@@ -198,6 +202,44 @@ describe('sentences', () => {
     expect(source('2.5')).toBe('HL7 v2.5, chapter 2A, data type DT');
     const s1 = run('PID|1');
     expect(checkItems(s1.r, s1.m, t, 'en')[0]!.source).toBe('HL7 v2.3 to v2.9, chapter 2, message header and batch rules');
+  });
+
+  it('say the code notes (C1, C2) with the table and HL7 v2.9, for every version and without one', () => {
+    const text = [MSH('2.5'), 'PID|1||QX1||QX^QX||||||QX1^^QX^^QX^US', seg('ORC', { 1: 'NW', 5: 'QX' })].join('\r');
+    for (const version of [undefined, '2.3', '2.5', '2.9']) {
+      for (const lang of LANGS) {
+        const t = messagesFor(lang);
+        const { m, r } = run(text, version);
+        const items = checkItems(r, m, t, lang).filter((i) => i.finding.id === 'C1' || i.finding.id === 'C2');
+        expect(
+          items.map((i) => [i.finding.id, i.level, i.lineText, i.label]),
+          `${lang} ${version}`,
+        ).toEqual([
+          ['C1', 'note', format(t.checks.line, { line: 2 }), 'PID-11.6'],
+          ['C2', 'note', format(t.checks.line, { line: 3 }), 'ORC-5'],
+        ]);
+        expect(items[0]!.sentence).toBe(format(t.checks.sentences.C1, { latest: '2.9', table: '0399' }));
+        expect(items[1]!.sentence).toBe(format(t.checks.sentences.C2, { latest: '2.9', table: '0038' }));
+        expect(items[0]!.source).toBe(format(t.checks.sourceTable, { version: '2.9', table: '0399' }));
+        expect(items[1]!.source).toBe(format(t.checks.sourceTable, { version: '2.9', table: '0038' }));
+        expect(items.map((i) => i.rule)).toEqual([t.checks.rules.C1, t.checks.rules.C2]);
+        // The marks are on the parts, at the lowest level.
+        const marks = viewMarks(items, m, t);
+        expect([marks.get('1:11:1:6')?.level, marks.get('2:5')?.level]).toEqual(['note', 'note']);
+      }
+    }
+    const t = messagesFor('en');
+    const { m, r } = run(text);
+    const [c1, c2] = checkItems(r, m, t, 'en').filter((i) => i.finding.id === 'C1' || i.finding.id === 'C2');
+    expect(c1!.sentence).toBe(
+      'The country code has two letters. In HL7 v2.9, table 0399 uses the three-letter ISO 3166 codes, for example USA instead of US.',
+    );
+    expect(c1!.source).toBe('HL7 v2.9, chapter 2C, table 0399');
+    expect(c2!.sentence).toBe('This code is not in HL7 table 0038 (v2.9).');
+    expect(c2!.source).toBe('HL7 v2.9, chapter 2C, table 0038');
+    // A three-letter country code and a code of the table: no note.
+    const ok = run([MSH('2.5'), 'PID|1||QX1||QX^QX||||||QX1^^QX^^QX^USA', seg('ORC', { 1: 'NW', 5: 'CM' })].join('\r'), '2.5');
+    expect(ok.r.findings.filter((f) => f.id === 'C1' || f.id === 'C2')).toEqual([]);
   });
 
   it('use the Arabic field name on the Arabic page', () => {

@@ -23,5 +23,5 @@ For example:
 
 ## Supported versions
 
-The project is in early development. Only the latest code on the main branch
-is supported.
+Only the latest code on the main branch is supported. The live tool at
+https://infogleam.com/tools/message-explainer/ runs that code.

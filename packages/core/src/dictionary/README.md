@@ -8,6 +8,7 @@ This folder holds the data the tool uses to describe HL7 v2 segments and fields.
 | `hl7-datatypes.json` | Name, data type and repeat rule of each component of the data types that the fields use (for example `XPN.1` Family Name) | HL7 Version 2 to FHIR project (folder `mappings/datatypes`), © HL7 International, Apache License 2.0 ([LICENSE-Apache-2.0.txt](LICENSE-Apache-2.0.txt), [NOTICE](../../../../NOTICE)) |
 | `hl7-field-history.json` | Optional: for each field, the name, data type, optionality and repeat limit in each version from 2.3 to 2.9. Empty in this edition | This project, MPL-2.0 |
 | `explanations/` | One file per segment with short explanations in English and Arabic | Written for this project in our own words, MPL-2.0 |
+| `v29-reference.json` | Facts of HL7 v2.9 that the tool adds: the type of each code table it shows, the table of each component, short lists of common codes for some component tables, and the fields that v2.9 withdrew | This project, MPL-2.0. Checked in the HL7 v2.9 chapters 2A and 2C and the segment attribute tables; the meanings are in our own words |
 
 `hl7-fields.json` follows HL7 v2.9. Older versions (2.3 to 2.8.2) use the
 same field numbers, but some fields have other names, data types or
@@ -78,6 +79,44 @@ in `missing` the data types that the
 source does not have (for example `VID` in `MSH-12`); `dataTypeKind()` tells
 whether the tool has names for a data type. To rebuild the file, run
 `node packages/core/scripts/build-datatypes.mjs` from the repository root.
+
+`OBX-5` has the data type `varies`: `OBX-2` names the data type of the
+value. With a parsed OBX segment (not only the name `OBX`),
+`getComponentDoc()` and `partNamesType()` use the data type in `OBX-2`, so
+the parts of a coded value get the names of `CWE` or `CE`.
+
+## Code tables
+
+`v29-reference.json` has the keys `about`, `license`, `tables`,
+`components` and `withdrawn`. All of it follows HL7 v2.9. It holds no facts
+about older versions, so its code lists have no `since` or `until`.
+
+- `tables`: one entry for each table number that the tool shows, for
+  fields and for components. `type` is the type of the table in v2.9
+  (chapter 2C):
+  - `HL7`: HL7 defines the codes. Sites may add local codes.
+  - `HL7-EXT`: HL7 defines the codes outside version 2. They work like an
+    HL7 table.
+  - `User`: each site defines its own codes. HL7 may suggest some.
+  - `External`: another organization defines the codes. `source` names it
+    in English and Arabic, and there is no list.
+
+  `values` is a short list of common codes (at most 12), each with `code`,
+  `en` and `ar`. `complete: true` means that the list holds every code of
+  the v2.9 table.
+- `components`: the table of each component of a data type (chapter 2A),
+  for example `"XTN.2": "0201"`. `VID.1` and `VID.2` are there, although
+  the tool has no names for `VID`.
+- `withdrawn`: the fields that v2.9 withdrew (W in the segment attribute
+  tables), for example `PID-13`. `getFieldDoc()` marks them with
+  `withdrawnInLatest`.
+
+There is one code list per table. A table without `values` in this file
+uses the list of the first field with that table in the explanations. So a
+field and a component with the same table show the same list, for example
+`EVN-1` and `MSH-9.2` (table 0003). `getTableDoc()`, `partTable()`,
+`codeHint()` and `fieldCodeHints()` in `../tables.ts` read the file, and
+`../../test/tables.test.ts` checks it.
 
 HL7® is the registered trademark of Health Level Seven International and the
 use does not constitute endorsement by HL7.

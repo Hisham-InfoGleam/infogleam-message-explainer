@@ -122,7 +122,8 @@ export function segmentGroups(seg: HL7Segment, version: string): FieldGroup[] {
         if (comp.value === '') continue;
         const cp = safePath(seg, field, rep.index, comp.position);
         const csel: Selection = { seg: seg.index, field, rep: rep.index, comp: comp.position };
-        const compDoc = getComponentDoc(seg.name, field, comp.position, undefined, version);
+        // The parsed segment: OBX-5 gets the part names of the data type in OBX-2.
+        const compDoc = getComponentDoc(seg, field, comp.position, undefined, version);
         parts.push({
           key: cp.label,
           ...cp,
@@ -140,7 +141,7 @@ export function segmentGroups(seg: HL7Segment, version: string): FieldGroup[] {
         comp.subComponents.forEach((sub, i) => {
           if (sub === '') return;
           const sp = safePath(seg, field, rep.index, comp.position, i + 1);
-          const subDoc = getComponentDoc(seg.name, field, comp.position, i + 1, version);
+          const subDoc = getComponentDoc(seg, field, comp.position, i + 1, version);
           parts.push({
             key: sp.label,
             ...sp,

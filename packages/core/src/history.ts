@@ -83,7 +83,7 @@ const FIELDS: Record<string, RawChange[]> = history.fields;
  */
 export const HISTORY_VERSIONS: readonly string[] = history.versions;
 
-/** The newest HL7 version. The field list (hl7-fields.json) follows it. */
+/** The HL7 version that the tool uses as its reference (v2.9). The field list (hl7-fields.json) follows it. */
 export const LATEST_VERSION = '2.9';
 
 /**

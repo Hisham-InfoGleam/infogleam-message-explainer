@@ -648,6 +648,15 @@ button.with-icon {
   color: var(--muted);
 }
 
+/* "withdrawn in v2.9" in place of the mark, for a field that v2.9
+   withdrew: calm small text, no warning colour. */
+.withdrawn-note {
+  margin-inline-start: 6px;
+  font-size: 0.8rem;
+  white-space: nowrap;
+  color: var(--muted);
+}
+
 /* Message checks: the summary line, the list and the marks. A level is
    never shown by colour alone: each has its own icon, and in the message
    view its own line style (problem: double, differs: wavy, note: dotted). */
@@ -1349,6 +1358,18 @@ table.codes caption {
 table.codes tr.current td {
   background: var(--current-bg);
   font-weight: 600;
+}
+
+/* The source of an External code table, shown instead of a list. */
+.code-source {
+  font-weight: 600;
+}
+
+/* A calm hint about a code in the message: muted text with a thin line at
+   the start. No warning colour and no icon. */
+.code-hint {
+  padding-inline-start: 8px;
+  border-inline-start: 2px solid var(--border);
 }
 
 /* Explanation panel: a sheet at the bottom on narrow screens,

@@ -11,5 +11,5 @@ export function parsedSamples(): { id: SampleId; text: string; message: ParsedMe
   return SAMPLE_IDS.map((id) => ({ id, text: SAMPLES[id], message: parseMessage(SAMPLES[id]) }));
 }
 
-/** Versions to test with: the oldest, a middle one and the newest. */
+/** Versions to test with: the oldest that the tool explains, a middle one and the reference version (v2.9). */
 export const SOME_VERSIONS = ['2.3', '2.5.1', '2.9'];

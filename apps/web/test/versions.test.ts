@@ -15,6 +15,7 @@ import {
   HAS_FIELD_HISTORY,
   hasFieldFacts,
   HISTORY_VERSIONS,
+  parseMessage,
   versionSupport,
 } from '@infogleam/message-explainer-core';
 import { describe, expect, it } from 'vitest';
@@ -30,6 +31,7 @@ import {
   OLDER_TYPES,
   referenceLine,
   showsLatestFacts,
+  showsWithdrawn,
   stateIndex,
   typeMarkVersion,
   versionView,
@@ -60,7 +62,7 @@ const allFields = DOCUMENTED_SEGMENTS.flatMap((segment) =>
 );
 
 describe('versionView', () => {
-  it('Auto is "auto" and the latest version is 2.9', () => {
+  it('Auto is "auto" and the reference version is 2.9', () => {
     expect(AUTO).toBe('auto');
     expect(LATEST).toBe('2.9');
     expect(HISTORY_VERSIONS.at(-1)).toBe(LATEST);
@@ -197,7 +199,8 @@ describe('typeMarkVersion (the version mark beside a data type)', () => {
     expect(typeMarkVersion(getFieldDoc('PV1', 3)!)).toBe('2.9');
     for (const { segment, field } of allFields) {
       const d = getFieldDoc(segment, field, '2.9')!;
-      const expected = d.dataType === '' || OLDER_TYPES.includes(d.dataType) || d.opt === 'W' ? '' : '2.9';
+      const withdrawn = d.opt === 'W' || d.withdrawnInLatest === true;
+      const expected = d.dataType === '' || OLDER_TYPES.includes(d.dataType) || withdrawn ? '' : '2.9';
       expect(typeMarkVersion(d), d.id).toBe(expected);
     }
   });
@@ -242,6 +245,52 @@ describe('typeMarkVersion (the version mark beside a data type)', () => {
     expect(typeMarkVersion(doc('PV1', 3), 99)).toBe('');
     // A primitive data type has no parts.
     expect(typeMarkVersion(doc('EVN', 2), 1)).toBe('');
+  });
+
+  it('no v2.9 mark for a field that v2.9 withdrew, nor for its parts: "withdrawn in v2.9" instead', () => {
+    // PID-13 (XTN), PID-20 (DLN), ORC-22 (XAD) and DG1-12 (NM) are W in the v2.9 attribute tables.
+    for (const [segment, field] of [['PID', 13], ['PID', 20], ['ORC', 22], ['DG1', 12], ['EVN', 1]] as const) {
+      for (const version of ['2.9', '2.5.1', '2.3']) {
+        const d = doc(segment, field, version);
+        if (d.factsVersion !== '2.9') continue;
+        expect(showsWithdrawn(d), `${d.id} ${version}`).toBe(true);
+        expect(typeMarkVersion(d), `${d.id} ${version}`).toBe('');
+        expect(typeMarkVersion(d, 1), `${d.id}.1 ${version}`).toBe('');
+      }
+    }
+    expect(typeMarkVersion(doc('PID', 13, '2.9'), 2)).toBe('');
+    // Fields that v2.9 keeps: the mark, and no "withdrawn".
+    for (const [segment, field] of [['PID', 11], ['PID', 3], ['MSH', 9], ['PID', 40]] as const) {
+      const d = doc(segment, field, '2.9');
+      expect(showsWithdrawn(d), d.id).toBe(false);
+      expect(typeMarkVersion(d), d.id).toBe('2.9');
+    }
+    expect(typeMarkVersion(doc('PID', 11, '2.9'), 6)).toBe('2.9');
+    // When the field facts already say W, the page shows its own tag instead.
+    expect(showsWithdrawn({ ...doc('PID', 13, '2.9'), opt: 'W' })).toBe(false);
+    // Only for the v2.9 facts.
+    expect(showsWithdrawn({ ...doc('PID', 13, '2.9'), factsVersion: '2.5.1' })).toBe(false);
+  });
+
+  it('for every field: "withdrawn in v2.9" exactly for the fields that v2.9 withdrew', () => {
+    const shown = allFields.filter(({ segment, field }) => showsWithdrawn(getFieldDoc(segment, field, '2.9')!));
+    expect(shown.length).toBe(50);
+    for (const { segment, field } of shown) expect(getFieldDoc(segment, field)!.withdrawnInLatest, `${segment}-${field}`).toBe(true);
+  });
+
+  it('gives v2.9 for a part of OBX-5 when OBX-2 names a v2.9 data type (with the parsed segment)', () => {
+    const obx = (type: string) =>
+      parseMessage(['MSH|^~\\&|A|B|C|D|20261108||ORU^R01|1|P|2.5.1', `OBX|1|${type}|T^Test^L||POS^Positive^L`].join('\r')).segments[1]!;
+    const d = doc('OBX', 5, '2.9');
+    // Without the segment, OBX-5 is "varies": no part names, no mark.
+    expect(typeMarkVersion(d, 1)).toBe('');
+    expect(typeMarkVersion(d, 1, undefined, obx('CWE'))).toBe('2.9');
+    expect(typeMarkVersion(d, 3, undefined, obx('CWE'))).toBe('2.9');
+    // CE is a data type that v2.9 no longer has.
+    expect(typeMarkVersion(d, 1, undefined, obx('CE'))).toBe('');
+    // The tool has no part names for VID, and none for an unknown code.
+    expect(typeMarkVersion(d, 1, undefined, obx('VID'))).toBe('');
+    expect(typeMarkVersion(d, 1, undefined, obx('ZZ'))).toBe('');
   });
 
   it('lists only data types whose parts the tool has, and no v2.9 data type uses them for a part', () => {

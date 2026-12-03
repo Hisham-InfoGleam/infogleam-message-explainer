@@ -612,6 +612,79 @@ describe('D1 to D5: formats', () => {
   });
 });
 
+describe('C1 and C2: codes, by the HL7 v2.9 code tables', () => {
+  // Made-up lines. PID-11.6 is the country (table 0399), PID-13.2 the
+  // telecommunication use code (table 0201), ORC-5 the order status
+  // (table 0038). 0201 and 0038 are HL7 tables with every v2.9 code in the
+  // list.
+  const PID_LINE = (country: string, use = 'PRN') => `PID|1||12345^^^DEMO^MR||Doe^Jane||19800101|F|||1 Main St^^Demo City^^12345^${country}||555-0100^${use}^PH`;
+  const versions = [undefined, '2.3', '2.5.1', V];
+
+  it('C1: a country code with two letters is a note, in every version and without one', () => {
+    for (const version of versions) {
+      const r = check(messageOf(version ?? '2.5', PID_LINE('US')), version);
+      expect(
+        only(r, 'C1').map((f) => [f.level, f.line, f.facts, f.position]),
+        String(version),
+      ).toEqual([['note', 2, { table: '0399' }, { segment: 'PID', segmentIndex: 1, field: 11, rep: 1, comp: 6 }]]);
+      expect(r.skipped.includes('C1'), String(version)).toBe(false);
+      expect(ids(check(messageOf(version ?? '2.5', PID_LINE('USA')), version)), String(version)).not.toContain('C1');
+    }
+  });
+
+  it('C1: also MSH-17, a field without parts; no finding for three letters', () => {
+    const r = check(cleanSegment('MSH', V, { 17: 'GB' }), V);
+    expect(only(r, 'C1').map((f) => [f.facts.table, f.position])).toEqual([['0399', { segment: 'MSH', segmentIndex: 0, field: 17 }]]);
+    expect(ids(check(cleanSegment('MSH', V, { 17: 'GBR' }), V))).not.toContain('C1');
+  });
+
+  it('C2: a code that is not in a complete HL7 list is a note, with the table', () => {
+    for (const version of versions) {
+      const r = check(messageOf(version ?? '2.5', PID_LINE('USA', 'QX'), `ORC|NW||||QX`), version);
+      expect(
+        only(r, 'C2').map((f) => [f.level, f.line, f.facts, f.position]),
+        String(version),
+      ).toEqual([
+        ['note', 2, { table: '0201' }, { segment: 'PID', segmentIndex: 1, field: 13, rep: 1, comp: 2 }],
+        ['note', 3, { table: '0038' }, { segment: 'ORC', segmentIndex: 2, field: 5 }],
+      ]);
+    }
+  });
+
+  it('C2: never for a code of the table, an empty value or the HL7 null ""', () => {
+    for (const value of ['IP', 'CM', '""']) {
+      expect(ids(check(messageOf(V, `ORC|NW||||${value}`), V)), value).not.toContain('C2');
+    }
+    expect(ids(check(messageOf(V, PID_LINE('USA')), V))).toEqual([]);
+  });
+
+  it('C2: never for a user-defined, an External or an HL7-EXT table, or a list that is not complete', () => {
+    // PV1-2 (0004, user-defined), PV1-4 (0007, user-defined), OBX-8 (0078,
+    // HL7-EXT), MSH-9.2 (0003, HL7 with only common codes in the list).
+    const r = check([cleanSegment('MSH', V, { 9: 'ADT^Z99' }), 'PV1|1|QX||QX', 'OBX|1|ST|T^Test^L||x||||QX'].join('\r'), V);
+    expect(only(r, 'C2')).toEqual([]);
+  });
+
+  it('look at every repetition and sub-component, and only in the explained segments', () => {
+    const r = check(
+      messageOf(V, `PID|1||12345^^^DEMO^MR||Doe^Jane||19800101|F|||1 Main St^^Demo City^^12345^US~2 Side St^^Demo City^^12345^GB`, 'ZPI|1|US', 'NTE|1|L|QX'),
+      V,
+    );
+    expect(only(r, 'C1').map((f) => [f.position?.rep, f.position?.comp])).toEqual([
+      [1, 6],
+      [2, 6],
+    ]);
+    expect(ids(r).filter((id) => id === 'C1' || id === 'C2')).toEqual(['C1', 'C1']);
+  });
+
+  it('never hold the code itself', () => {
+    const r = check(messageOf(V, PID_LINE('US', 'QX')), V);
+    const text = JSON.stringify(r.findings.filter((f) => f.id === 'C1' || f.id === 'C2'));
+    expect(text).not.toContain('"US"');
+    expect(text).not.toContain('QX');
+  });
+});
+
 describe('G1 and G2: segments the tool does not check', () => {
   it('one note per segment name, with the count', () => {
     const r = check(messageOf('2.5', 'ZPI|1', 'NTE|1', 'ZPI|2', 'NTE|2', 'NTE|3', 'IN1|1'), '2.5');
