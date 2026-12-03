@@ -27,6 +27,7 @@ const CASES: SampleCase[] = [
   { file: 'v23-adt-a01.hl7', version: '2.3', support: 'supported', segments: ['MSH', 'EVN', 'PID', 'NK1', 'PV1'] },
   { file: 'v24-orm-o01.hl7', version: '2.4', support: 'supported', segments: ['MSH', 'PID', 'PV1', 'ORC', 'OBR'] },
   { file: 'adt-a01.hl7', version: '2.5.1', support: 'supported', segments: ['MSH', 'EVN', 'PID', 'NK1', 'PV1'] },
+  { file: 'lesson1-adt-a01.hl7', version: '2.5.1', support: 'supported', segments: ['MSH', 'EVN', 'PID', 'PV1'] },
   { file: 'oru-r01.hl7', version: '2.5.1', support: 'supported', segments: ['MSH', 'PID', 'OBR', 'OBX', 'OBX', 'NTE'] },
   {
     file: 'v251-oru-r01.hl7',

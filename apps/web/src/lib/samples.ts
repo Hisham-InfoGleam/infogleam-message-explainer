@@ -3,6 +3,7 @@
 
 // Made-up sample messages, bundled into the page at build time.
 import adtA01 from '../../../../samples/adt-a01.hl7?raw';
+import lesson1AdtA01 from '../../../../samples/lesson1-adt-a01.hl7?raw';
 import oruR01 from '../../../../samples/oru-r01.hl7?raw';
 import v22AdtA01 from '../../../../samples/v22-adt-a01.hl7?raw';
 import v23AdtA01 from '../../../../samples/v23-adt-a01.hl7?raw';
@@ -17,6 +18,7 @@ export const SAMPLES = {
   'v22-adt-a01': v22AdtA01,
   'v23-adt-a01': v23AdtA01,
   'v24-orm-o01': v24OrmO01,
+  'lesson1-adt-a01': lesson1AdtA01,
   'adt-a01': adtA01,
   'oru-r01': oruR01,
   'v251-oru-r01': v251OruR01,
@@ -30,13 +32,14 @@ export type SampleId = keyof typeof SAMPLES;
 export const SAMPLE_IDS = Object.keys(SAMPLES) as SampleId[];
 
 /** The groups of the sample list, by key of `sampleGroups` in the page texts. */
-export type SampleGroupId = 'admission' | 'lab';
+export type SampleGroupId = 'lessons' | 'admission' | 'lab';
 
 /**
- * The sample list on the page: two groups, and in each group the samples
- * by HL7 version, oldest first.
+ * The sample list on the page: first the lesson samples, by lesson number,
+ * then two groups with the other samples by HL7 version, oldest first.
  */
 export const SAMPLE_GROUPS: readonly { id: SampleGroupId; ids: readonly SampleId[] }[] = [
+  { id: 'lessons', ids: ['lesson1-adt-a01'] },
   { id: 'admission', ids: ['v22-adt-a01', 'v23-adt-a01', 'adt-a01', 'v28-adt-a08', 'v29-adt-a04'] },
   { id: 'lab', ids: ['v24-orm-o01', 'oru-r01', 'v251-oru-r01', 'v27-oru-r01'] },
 ];

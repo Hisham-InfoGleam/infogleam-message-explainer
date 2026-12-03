@@ -47,10 +47,10 @@ test('a sample can be chosen with the keyboard', async ({ page }) => {
   await page.goto('./');
   expect(await tabTo(page, '#sample-pick')).toBe(true);
   expect(await showsFocus(page)).toBe(true);
-  // The arrow key picks the first sample; it loads and is explained at once.
+  // The arrow key picks the first sample (lesson 1); it loads and is explained at once.
   await page.keyboard.press('ArrowDown');
-  await expect(page.locator('#sample-pick')).toHaveValue('v22-adt-a01');
-  await expect(page.locator('#message')).toHaveValue(boxText(sampleText('v22-adt-a01')));
+  await expect(page.locator('#sample-pick')).toHaveValue('lesson1-adt-a01');
+  await expect(page.locator('#message')).toHaveValue(boxText(sampleText('lesson1-adt-a01')));
   await expect(page.locator('.mv-row').first()).toBeVisible();
 });
 
@@ -76,7 +76,7 @@ test('the question before replacing own text works with the keyboard', async ({ 
   await expect(page.locator('.sample-confirm').getByRole('button', { name: en.sampleReplaceYes, exact: true })).toBeFocused();
   expect(await showsFocus(page)).toBe(true);
   await page.keyboard.press('Enter');
-  await expect(page.locator('#message')).toHaveValue(boxText(sampleText('v22-adt-a01')));
+  await expect(page.locator('#message')).toHaveValue(boxText(sampleText('lesson1-adt-a01')));
   await expect(page.locator('#sample-pick')).toBeFocused();
 });
 

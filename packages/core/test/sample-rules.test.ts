@@ -144,6 +144,15 @@ const MADE_UP_WORDS = new Set([
   'com',
 ]);
 
+// Lesson samples hold the message of a lesson word for word, so their
+// names look like real names. They are still made up. Each such word is
+// listed here for its file, so that no other word can slip in. The rules
+// for phone numbers, emails and social security numbers still apply; only
+// the rule that family names are TEST does not.
+const LESSON_WORDS: Record<string, readonly string[]> = {
+  'lesson1-adt-a01.hl7': ['hosp', 'nasser', 'lina', 'amal', 'main', 'haddad', 'omar'],
+};
+
 // Fields that hold names, places, organisations or contact data.
 const PERSON_FIELDS: Record<string, number[]> = {
   MSH: [3, 4, 5, 6],
@@ -161,13 +170,15 @@ describe('sample data is clearly made up', () => {
     it(file, () => {
       const m = parseMessage(readSample(file));
       const problems: string[] = [];
+      const lessonWords = LESSON_WORDS[file] ?? [];
       for (const seg of m.segments) {
         for (const position of PERSON_FIELDS[seg.name] ?? []) {
           const value = seg.fields.find((f) => f.position === position)?.value ?? '';
           // Words of 4 letters or more must be made-up words. Short codes
           // such as MR, PRN or USA are fine.
           for (const word of value.split(/[^A-Za-z]+/)) {
-            if (word.length >= 4 && !MADE_UP_WORDS.has(word.toLowerCase())) problems.push(`${seg.name}-${position}: "${word}"`);
+            const lower = word.toLowerCase();
+            if (word.length >= 4 && !MADE_UP_WORDS.has(lower) && !lessonWords.includes(lower)) problems.push(`${seg.name}-${position}: "${word}"`);
           }
           // Phone numbers use the 555-0100 to 555-0199 range for fiction.
           for (const phone of value.match(/\d[\d-]{6,}\d/g) ?? []) {
@@ -183,8 +194,8 @@ describe('sample data is clearly made up', () => {
             if (!/@example\.(com|org|net)$/.test(mail)) problems.push(`${seg.name}-${position}: email "${mail}"`);
           }
         }
-        // Family names in PID-5 and NK1-2 are TEST.
-        if (seg.name === 'PID' || seg.name === 'NK1') {
+        // Family names in PID-5 and NK1-2 are TEST (lesson samples: see LESSON_WORDS).
+        if ((seg.name === 'PID' || seg.name === 'NK1') && !Object.hasOwn(LESSON_WORDS, file)) {
           const nameField = seg.fields.find((f) => f.position === (seg.name === 'PID' ? 5 : 2));
           for (const rep of nameField?.repetitions ?? []) {
             if (rep.value !== '' && rep.components[0]?.value !== 'TEST') problems.push(`${seg.name} name "${rep.value}"`);
@@ -199,4 +210,15 @@ describe('sample data is clearly made up', () => {
       expect(problems).toEqual([]);
     });
   }
+});
+
+describe('the lesson words', () => {
+  it('belong to lesson files, and each word is used in its file', () => {
+    for (const [file, words] of Object.entries(LESSON_WORDS)) {
+      expect(files, file).toContain(file);
+      expect(file).toMatch(/^lesson\d+-/);
+      const text = readSample(file).toLowerCase();
+      for (const word of words) expect(text, `${file} ${word}`).toContain(word);
+    }
+  });
 });

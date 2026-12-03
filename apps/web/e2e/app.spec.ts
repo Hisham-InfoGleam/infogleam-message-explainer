@@ -45,6 +45,26 @@ test.describe('page load', () => {
     });
     expect(blocked).toBe(true);
   });
+
+  test('the English page loads no font file, and the Arabic page loads the Arabic font', async ({ page }) => {
+    const fonts: string[] = [];
+    page.on('request', (r) => {
+      if (r.resourceType() === 'font') fonts.push(new URL(r.url()).pathname);
+    });
+    await page.goto('./');
+    await loadSample(page, 'lesson1-adt-a01');
+    await page.locator('.mv [data-k="2:5"]').click();
+    await expect(page.locator('aside.explain')).toBeVisible();
+    // The language button says "العربية" in the system font.
+    await expect(page.locator('.lang-btn')).toHaveText(en.language);
+    await page.evaluate(() => document.fonts.ready);
+    expect(fonts).toEqual([]);
+
+    await page.locator('.lang-btn').click();
+    await expect(page.locator('html')).toHaveAttribute('lang', 'ar');
+    await expect.poll(() => fonts.length).toBeGreaterThan(0);
+    for (const font of fonts) expect(font).toMatch(/^\/tools\/message-explainer\/assets\/[^/]+\.woff2$/);
+  });
 });
 
 test.describe('samples', () => {
@@ -66,7 +86,7 @@ test.describe('samples', () => {
     });
   }
 
-  test('the samples line has a visible label, a placeholder and two groups, under the actions', async ({ page }) => {
+  test('the samples line has a visible label, a placeholder and three groups, lessons first, under the actions', async ({ page }) => {
     await page.goto('./');
     const pick = page.locator('#sample-pick');
     // The label is visible and tied to the list.
@@ -75,14 +95,17 @@ test.describe('samples', () => {
     // The placeholder is shown, so the list never looks like a setting.
     await expect(pick).toHaveValue('');
     await expect(pick.locator('option').first()).toHaveText(en.samplePlaceholder);
-    await expect(pick.locator('optgroup')).toHaveCount(2);
+    await expect(pick.locator('optgroup')).toHaveCount(3);
     expect(await pick.locator('optgroup').evaluateAll((groups) => groups.map((g) => g.getAttribute('label')))).toEqual([
+      en.sampleGroups.lessons,
       en.sampleGroups.admission,
       en.sampleGroups.lab,
     ]);
     const values = (n: number) => pick.locator(`optgroup:nth-of-type(${n}) option`).evaluateAll((o) => o.map((x) => (x as HTMLOptionElement).value));
-    expect(await values(1)).toEqual(['v22-adt-a01', 'v23-adt-a01', 'adt-a01', 'v28-adt-a08', 'v29-adt-a04']);
-    expect(await values(2)).toEqual(['v24-orm-o01', 'oru-r01', 'v251-oru-r01', 'v27-oru-r01']);
+    expect(await values(1)).toEqual(['lesson1-adt-a01']);
+    expect(await values(2)).toEqual(['v22-adt-a01', 'v23-adt-a01', 'adt-a01', 'v28-adt-a08', 'v29-adt-a04']);
+    expect(await values(3)).toEqual(['v24-orm-o01', 'oru-r01', 'v251-oru-r01', 'v27-oru-r01']);
+    await expect(pick.locator('option[value="lesson1-adt-a01"]')).toHaveText('Lesson 1: patient admission (ADT^A01)');
     // One place for samples: no sample buttons.
     await expect(page.getByRole('button', { name: /sample/i })).toHaveCount(0);
     // The samples line comes after the action row, apart from Explain.
@@ -199,9 +222,11 @@ test.describe('samples', () => {
     await expect(page.locator('label[for="sample-pick"]')).toHaveText(ar.samplePrompt);
     await expect(page.locator('#sample-pick option').first()).toHaveText(ar.samplePlaceholder);
     expect(await page.locator('#sample-pick optgroup').evaluateAll((groups) => groups.map((g) => g.getAttribute('label')))).toEqual([
+      ar.sampleGroups.lessons,
       ar.sampleGroups.admission,
       ar.sampleGroups.lab,
     ]);
+    await expect(page.locator('#sample-pick option[value="lesson1-adt-a01"]')).toHaveText('الدرس 1: إدخال مريض (ADT^A01)');
     await expect(page.locator('#sample-pick option[value="v29-adt-a04"]')).toHaveText(ar.samples['v29-adt-a04']);
     await expect(page.locator('#message')).toHaveAttribute('placeholder', ar.placeholder);
     await expect(page.locator('p.intro')).toHaveText(ar.intro);
@@ -417,14 +442,20 @@ test.describe('links to the InfoGleam website', () => {
 });
 
 test.describe('explain as version', () => {
-  test('a v2.3 message: the note about the v2.9 field facts, and no history list without the field history', async ({ page }) => {
+  test('a v2.3 message: the reference badge, one line under the message view, and no history list without the field history', async ({ page }) => {
     await page.goto('./');
     await loadSample(page, 'v23-adt-a01');
     const select = page.locator('#explain-as');
     await expect(select).toHaveValue('auto');
     await expect(select.locator('option[value="auto"]')).toContainText('2.3');
-    const note = page.locator('.facts-note');
-    const namesNote = page.locator('.names-note');
+    const badge = page.locator('.info-bar .ref-tag');
+    const line = page.locator('.ref-line');
+    // The badge is always there, in the calm style of the small labels.
+    await expect(badge).toHaveText('Reference: HL7 v2.9');
+    await expect(badge).toHaveClass(/\btag\b/);
+    await expect(badge).not.toHaveClass(/tag-warn/);
+    // The old notes are gone.
+    await expect(page.locator('.facts-note, .names-note')).toHaveCount(0);
 
     const pid = await page.locator('.mv-row').evaluateAll((rows) => rows.findIndex((r) => r.textContent?.startsWith('PID')));
     await page.locator(`.mv [data-k="${pid}:8"]`).click();
@@ -433,49 +464,120 @@ test.describe('explain as version', () => {
     await expect(panel.locator('#xp-title')).toContainText('PID-8');
 
     if (HAS_FIELD_HISTORY) {
-      await expect(note).toHaveCount(0);
-      await expect(namesNote).toContainText(en.namesPick);
+      await expect(line).toHaveCount(0);
     } else {
-      // The v2.9 name and data type, with one calm note near the version bar.
-      await expect(note).toHaveText(en.factsNote.replace('{version}', '2.9'));
+      // The v2.9 name and data type, with one calm line right under the message box.
+      await expect(line).toHaveText(
+        'This message says v2.3. Names, data types and repeat rules below follow HL7 v2.9. In older versions some of them differ.',
+      );
+      expect(await line.evaluate((el) => el.previousElementSibling?.classList.contains('mv-wrap'))).toBe(true);
+      await expect(line.locator('svg')).toHaveCount(0);
       await expect(panel.locator('#xp-title')).toContainText('Administrative Sex');
       await expect(panel.locator('.xp-meta')).toContainText('CWE');
       // No history list, no later names, no rule tag of an older version, no empty box.
       await expect(panel.locator('.fp-history')).toHaveCount(0);
       await expect(panel.locator('.xp-later')).toHaveCount(0);
       await expect(page.locator(`[title="${en.optTitle.replace('{version}', '2.3')}"]`)).toHaveCount(0);
-      await expect(namesNote).toContainText(en.namesNote.replace('{version}', '2.9'));
-      await expect(namesNote).not.toContainText(en.namesPick);
     }
 
-    // Explain as 2.9: no note.
+    // Explain as 2.9: no line, the badge stays.
     await select.selectOption('2.9');
-    await expect(note).toHaveCount(0);
+    await expect(line).toHaveCount(0);
+    await expect(badge).toHaveText('Reference: HL7 v2.9');
     await expect(panel.locator('#xp-title')).toContainText('Administrative Sex');
     await expect(panel.locator('.xp-meta')).toContainText('CWE');
 
+    // A chosen older version: the line says so.
+    await select.selectOption('2.5.1');
+    if (!HAS_FIELD_HISTORY) {
+      await expect(line).toHaveText(
+        'You chose v2.5.1. Names, data types and repeat rules below follow HL7 v2.9. In older versions some of them differ.',
+      );
+    }
+
     // Back to Auto, and in Arabic.
     await select.selectOption('auto');
-    await expect(note).toHaveCount(HAS_FIELD_HISTORY ? 0 : 1);
+    await expect(line).toHaveCount(HAS_FIELD_HISTORY ? 0 : 1);
     await page.locator('.lang-btn').click();
-    if (!HAS_FIELD_HISTORY) await expect(note).toHaveText(ar.factsNote.replace('{version}', '2.9'));
+    await expect(badge).toHaveText('المرجع: HL7 v2.9');
+    if (!HAS_FIELD_HISTORY) {
+      await expect(line).toHaveText(
+        'تذكر هذه الرسالة الإصدار v2.3. الأسماء وأنواع البيانات وقواعد التكرار أدناه تتبع HL7 v2.9. وفي الإصدارات الأقدم يختلف بعضها.',
+      );
+      await select.selectOption('2.4');
+      await expect(line).toHaveText(
+        'الإصدار المختار: v2.4. الأسماء وأنواع البيانات وقواعد التكرار أدناه تتبع HL7 v2.9. وفي الإصدارات الأقدم يختلف بعضها.',
+      );
+    }
   });
 
-  test('the note shows for every picked version but 2.9, when there is no field history', async ({ page }) => {
+  test('the line shows for every picked version but 2.9, when there is no field history', async ({ page }) => {
     test.skip(HAS_FIELD_HISTORY, 'The field history has the facts of every version.');
     await page.goto('./');
     await loadSample(page, 'adt-a01');
-    const note = page.locator('.facts-note');
-    await expect(note).toHaveCount(1);
+    const line = page.locator('.ref-line');
+    await expect(line).toHaveText(en.referenceAuto.replace('{version}', '2.5.1').replace('{latest}', '2.9'));
     for (const version of ['2.3', '2.4', '2.7', '2.8.2']) {
       await page.locator('#explain-as').selectOption(version);
-      await expect(note, version).toHaveCount(1);
+      await expect(line, version).toHaveText(en.referenceChosen.replace('{version}', version).replace('{latest}', '2.9'));
     }
     await page.locator('#explain-as').selectOption('2.9');
-    await expect(note).toHaveCount(0);
-    // A message of an unknown version is explained as v2.9: no note.
-    await explain(page, messageWithVersion('2.10'));
-    await expect(note).toHaveCount(0);
+    await expect(line).toHaveCount(0);
+    // A message of v2.9, of a newer or unknown version, of an old version or with no version: the page
+    // explains it as v2.9, so there is no line. The badge is always there.
+    for (const version of ['2.9', '2.10', 'v2.5', '2.2', '']) {
+      await explain(page, messageWithVersion(version));
+      await expect(line, version).toHaveCount(0);
+      await expect(page.locator('.info-bar .ref-tag'), version).toHaveText('Reference: HL7 v2.9');
+    }
+  });
+
+  test('the data type mark: v2.9 beside the data type of a field and of a component, in English and Arabic', async ({ page }) => {
+    await page.goto('./');
+    await loadSample(page, 'lesson1-adt-a01');
+    const panel = page.locator('aside.explain');
+    // EVN-2, a field: the mark is beside its data type.
+    await page.locator('.mv [data-k="1:2"]').click();
+    await expect(panel.locator('#xp-title')).toContainText('EVN-2');
+    await expect(panel.locator('.xp-meta')).toContainText('DTM');
+    await expect(panel.locator('.xp-meta .type-mark')).toHaveText('v2.9');
+    await expect(panel.getByRole('img', { name: 'Data type in HL7 v2.9', exact: true })).toHaveCount(1);
+    // PV1-3.1, a component: the mark beside HD, and beside PL in "About the field".
+    await page.locator('.mv [data-k="3:3:1:1"]').click();
+    await expect(panel.locator('#xp-title')).toContainText('PV1-3.1');
+    await expect(panel.locator('#xp-title')).toContainText('Point of Care');
+    await expect(panel.locator('.xp-meta')).toContainText('HD');
+    await expect(panel.locator('.xp-meta .type-mark')).toHaveText('v2.9');
+    await expect(panel.locator('.fp-meta')).toContainText('PL');
+    await expect(panel.locator('.fp-meta .type-mark')).toHaveText('v2.9');
+    await expect(panel.getByRole('img', { name: 'Data type in HL7 v2.9', exact: true })).toHaveCount(2);
+    // The old note about component names is gone.
+    await expect(panel.locator('.xp-note')).toHaveCount(0);
+    // A calm mark: no warning colour, no icon.
+    await expect(panel.locator('.type-mark.tag-warn, .type-mark svg')).toHaveCount(0);
+    // Arabic: the same marks, always left to right, with the Arabic name.
+    await page.locator('.lang-btn').click();
+    await expect(panel.getByRole('img', { name: 'نوع البيانات في HL7 v2.9', exact: true })).toHaveCount(2);
+    for (const mark of await panel.locator('.type-mark').all()) {
+      await expect(mark).toHaveText('v2.9');
+      expect(await mark.evaluate((el) => getComputedStyle(el).direction)).toBe('ltr');
+    }
+  });
+
+  test('no data type mark for a data type that v2.9 no longer has', async ({ page }) => {
+    await page.goto('./');
+    await loadSample(page, 'v24-orm-o01');
+    const panel = page.locator('aside.explain');
+    // ORC-7 is TQ, a data type that v2.9 no longer has. TQ.6 (Priority) is ST.
+    await page.locator('.mv [data-k="3:7:1:6"]').click();
+    await expect(panel.locator('#xp-title')).toContainText('ORC-7.6');
+    await expect(panel.locator('.xp-meta')).toContainText('ST');
+    await expect(panel.locator('.fp-meta')).toContainText('TQ');
+    await expect(panel.locator('.type-mark')).toHaveCount(0);
+    // ORC-1 has a v2.9 data type: the mark is there.
+    await page.locator('.mv [data-k="3:1"]').click();
+    await expect(panel.locator('#xp-title')).toContainText('ORC-1');
+    await expect(panel.locator('.xp-meta .type-mark')).toHaveText('v2.9');
   });
 
   test('MSH-9.1 shows "Message Code"', async ({ page }) => {
@@ -485,8 +587,10 @@ test.describe('explain as version', () => {
     const panel = page.locator('aside.explain');
     await expect(panel.locator('#xp-title')).toContainText('MSH-9.1');
     await expect(panel.locator('#xp-title')).toContainText('Message Code');
-    // Without the field history, the names come from the v2.9 data type: only the usual note.
-    if (!HAS_FIELD_HISTORY) await expect(panel.locator('.xp-note')).toHaveText([en.componentNamesNote]);
+    // The part names come from the v2.9 data type MSG: a v2.9 mark beside the data type.
+    await expect(panel.locator('.xp-meta .type-mark')).toHaveText('v2.9');
+    // Without the field history, no note.
+    if (!HAS_FIELD_HISTORY) await expect(panel.locator('.xp-note')).toHaveCount(0);
   });
 
   test('a field added later shows a warning', async ({ page }) => {
@@ -827,6 +931,63 @@ test.describe('legal pages', () => {
       await page.getByRole('link', { name: en.back }).click();
       await expect(page.locator('#message')).toBeVisible();
       expect(errors).toEqual([]);
+    });
+  }
+});
+
+test.describe('the reference version on a phone', () => {
+  test.use({ viewport: { width: 375, height: 812 } });
+
+  test('the badge, the line and the data type mark fit the screen, in English and Arabic', async ({ page }) => {
+    const errors = watchErrors(page);
+    await page.goto('./');
+    await loadSample(page, 'lesson1-adt-a01');
+    const badge = page.locator('.info-bar .ref-tag');
+    const line = page.locator('.ref-line');
+    await expect(badge).toBeVisible();
+    await expect(badge).toHaveText('Reference: HL7 v2.9');
+    if (!HAS_FIELD_HISTORY) {
+      await expect(line).toBeVisible();
+      await expect(line).toHaveText(en.referenceAuto.replace('{version}', '2.5.1').replace('{latest}', '2.9'));
+    }
+    expect(await scrollsSideways(page)).toBe(false);
+    // EVN-2 opens the sheet, with the mark beside the data type.
+    await page.locator('.mv [data-k="1:2"]').click();
+    const panel = page.locator('aside.explain');
+    await expect(panel).toHaveClass(/open/);
+    await expect(panel).toBeInViewport();
+    const mark = panel.getByRole('img', { name: 'Data type in HL7 v2.9', exact: true });
+    await expect(mark).toBeVisible();
+    await expect(mark).toHaveText('v2.9');
+    expect(await scrollsSideways(page)).toBe(false);
+    // In Arabic.
+    await page.locator('.lang-btn').click();
+    await expect(badge).toHaveText('المرجع: HL7 v2.9');
+    if (!HAS_FIELD_HISTORY) await expect(line).toHaveText(ar.referenceAuto.replace('{version}', '2.5.1').replace('{latest}', '2.9'));
+    await expect(panel.getByRole('img', { name: 'نوع البيانات في HL7 v2.9', exact: true })).toBeVisible();
+    expect(await scrollsSideways(page)).toBe(false);
+    expect(errors).toEqual([]);
+  });
+});
+
+test.describe('the links box (lesson, course, services)', () => {
+  // No link is set yet (src/lib/site.ts), so the built page shows no box.
+  const texts = (t: typeof en) => [t.learnTitle, t.learnLesson, t.learnCourse, t.learnServices];
+
+  for (const viewport of [
+    { width: 1366, height: 900 },
+    { width: 375, height: 812 },
+  ]) {
+    test(`is not shown while no link is set, ${viewport.width} px wide`, async ({ page }) => {
+      await page.setViewportSize(viewport);
+      await page.goto('./');
+      for (const t of [en, ar]) {
+        if (t === ar) await page.locator('.lang-btn').click();
+        await expect(page.locator('.learn')).toHaveCount(0);
+        await loadSample(page, 'lesson1-adt-a01');
+        await expect(page.locator('.learn')).toHaveCount(0);
+        for (const text of texts(t)) await expect(page.getByText(text, { exact: true })).toHaveCount(0);
+      }
     });
   }
 });

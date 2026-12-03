@@ -26,9 +26,11 @@
     onSelect: (sel: Selection, opener: HTMLElement) => void;
     /** Message check marks, by part key or row ("row:3"). */
     marks?: ReadonlyMap<string, ViewMark>;
+    /** One line right under the message box, for example the reference line. Empty for none. */
+    note?: string;
   }
 
-  let { message, lang, t, version, maskedKeys, selection, onSelect, marks = new Map() }: Props = $props();
+  let { message, lang, t, version, maskedKeys, selection, onSelect, marks = new Map(), note = '' }: Props = $props();
 
   // The view is built with DOM calls (see lib/messageView.ts). Keyboard
   // focus uses a roving tabindex: only one field has tabindex 0.
@@ -353,4 +355,7 @@
   ></div>
   <div bind:this={tip} class="mv-tip" dir={dirFor(lang)} aria-hidden="true"></div>
 </div>
+{#if note}
+  <p class="hint ref-line" role="note">{note}</p>
+{/if}
 <p id="mv-hint" class="hint mv-hint">{t.messageViewHint}</p>

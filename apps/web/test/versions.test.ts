@@ -3,9 +3,11 @@
 
 // "Explain as version": which version the page uses, for every choice and
 // many message versions, and when the page shows the v2.9 field facts
-// for another version (without the field history).
+// for another version (without the field history): the line under the
+// message view, the reference badge and the version mark of a data type.
 
 import {
+  getDataTypeDoc,
   getFieldDoc,
   getFieldVersion,
   getSegmentDoc,
@@ -25,8 +27,11 @@ import {
   fieldStates,
   LATEST,
   laterValues,
+  OLDER_TYPES,
+  referenceLine,
   showsLatestFacts,
   stateIndex,
+  typeMarkVersion,
   versionView,
 } from '../src/lib/versions';
 
@@ -85,35 +90,167 @@ describe('versionView', () => {
   }
 });
 
-describe('the note about the v2.9 field facts', () => {
-  it('shows only when the effective version has no field facts', () => {
+describe('showsLatestFacts (the page shows the v2.9 field facts for another version)', () => {
+  it('is true only when the effective version has no field facts', () => {
     for (const v of HISTORY_VERSIONS) {
       for (const view of [versionView(v, AUTO), versionView('2.9', v), versionView(undefined, v)]) {
         expect(showsLatestFacts(view), `${view.message} ${v}`).toBe(!HAS_FIELD_HISTORY && view.effective !== '2.9');
       }
     }
-    // Auto for an old, unknown or empty version uses v2.9: no note.
+    // Auto for an old, unknown or empty version uses v2.9.
     for (const message of ['2.2', '2.10', undefined, '']) expect(showsLatestFacts(versionView(message, AUTO)), String(message)).toBe(false);
   });
 
-  it.runIf(!HAS_FIELD_HISTORY)('shows for every version but v2.9 when there is no field history', () => {
+  it.runIf(!HAS_FIELD_HISTORY)('is true for every version but v2.9 when there is no field history', () => {
     expect(showsLatestFacts(versionView('2.3', AUTO))).toBe(true);
     expect(showsLatestFacts(versionView('2.9', '2.5.1'))).toBe(true);
     expect(showsLatestFacts(versionView('2.3', '2.9'))).toBe(false);
     expect(versionView('2.3', AUTO).factsVersion).toBe('2.9');
   });
 
-  it.runIf(HAS_FIELD_HISTORY)('never shows with the field history', () => {
+  it.runIf(HAS_FIELD_HISTORY)('is never true with the field history', () => {
     for (const v of HISTORY_VERSIONS) expect(showsLatestFacts(versionView(v, AUTO)), v).toBe(false);
   });
+});
 
-  it('names v2.9 in English and Arabic', () => {
-    expect(format(messagesFor('en').factsNote, { version: LATEST })).toBe(
-      'Field names, data types and repeat rules are shown as in HL7 v2.9. Older versions can differ. Many fields have a version note that says how.',
+describe('referenceLine (the line under the message view)', () => {
+  const en = messagesFor('en');
+  const ar = messagesFor('ar');
+
+  it.runIf(!HAS_FIELD_HISTORY)('Auto, an older message version: names the message version, in English and Arabic', () => {
+    expect(referenceLine(versionView('2.5.1', AUTO), en)).toBe(
+      'This message says v2.5.1. Names, data types and repeat rules below follow HL7 v2.9. In older versions some of them differ.',
     );
-    expect(format(messagesFor('ar').factsNote, { version: LATEST })).toBe(
-      'تُعرض أسماء الحقول وأنواع البيانات وقواعد التكرار كما هي في HL7 v2.9. قد تختلف في الإصدارات الأقدم. لكثير من الحقول ملاحظة إصدار توضّح ذلك.',
+    expect(referenceLine(versionView('2.5.1', AUTO), ar)).toBe(
+      'تذكر هذه الرسالة الإصدار v2.5.1. الأسماء وأنواع البيانات وقواعد التكرار أدناه تتبع HL7 v2.9. وفي الإصدارات الأقدم يختلف بعضها.',
     );
+    // MSH-12 with spaces: the version without them.
+    expect(referenceLine(versionView(' 2.4 ', AUTO), en)).toBe(format(en.referenceAuto, { version: '2.4', latest: '2.9' }));
+  });
+
+  it.runIf(!HAS_FIELD_HISTORY)('a chosen older version: names the chosen version, in English and Arabic', () => {
+    expect(referenceLine(versionView('2.9', '2.3'), en)).toBe(
+      'You chose v2.3. Names, data types and repeat rules below follow HL7 v2.9. In older versions some of them differ.',
+    );
+    expect(referenceLine(versionView('2.9', '2.3'), ar)).toBe(
+      'الإصدار المختار: v2.3. الأسماء وأنواع البيانات وقواعد التكرار أدناه تتبع HL7 v2.9. وفي الإصدارات الأقدم يختلف بعضها.',
+    );
+    // A message older than v2.3, or with an unknown version, and a chosen version.
+    expect(referenceLine(versionView('2.2', '2.4'), en)).toBe(format(en.referenceChosen, { version: '2.4', latest: '2.9' }));
+    expect(referenceLine(versionView('2.10', '2.8.2'), en)).toBe(format(en.referenceChosen, { version: '2.8.2', latest: '2.9' }));
+    // The same version as the message, chosen: still "you chose".
+    expect(referenceLine(versionView('2.5.1', '2.5.1'), en)).toBe(format(en.referenceChosen, { version: '2.5.1', latest: '2.9' }));
+  });
+
+  it('no line for v2.9, by Auto or chosen', () => {
+    for (const t of [en, ar]) {
+      expect(referenceLine(versionView('2.9', AUTO), t)).toBe('');
+      expect(referenceLine(versionView('2.3', '2.9'), t)).toBe('');
+    }
+  });
+
+  it('no line for a version newer than v2.9 or unknown: the page explains it as v2.9', () => {
+    for (const message of ['2.10', '3.0', 'abc', 'v2.5', '', undefined, '2.2', '2.0']) {
+      expect(referenceLine(versionView(message, AUTO), en), String(message)).toBe('');
+    }
+    // A version the page never uses, given straight to the function.
+    const view = versionView('2.9', AUTO);
+    for (const effective of ['2.10', '3.0', '']) {
+      expect(referenceLine({ ...view, effective, factsVersion: '2.9' }, en), effective).toBe('');
+    }
+  });
+
+  it('shows exactly when the page shows the v2.9 facts for an older version, for every message and choice', () => {
+    for (const message of MESSAGE_VERSIONS) {
+      for (const choice of CHOICES) {
+        const view = versionView(message, choice);
+        const line = referenceLine(view, en);
+        const older = HISTORY_VERSIONS.indexOf(view.effective) < HISTORY_VERSIONS.indexOf(LATEST);
+        expect(line !== '', `${message} ${choice}`).toBe(showsLatestFacts(view) && older);
+        if (line) {
+          expect(line).toBe(format(view.chosen ? en.referenceChosen : en.referenceAuto, { version: view.effective, latest: LATEST }));
+        }
+      }
+    }
+  });
+
+  it.runIf(HAS_FIELD_HISTORY)('no line with the field history: the names follow the version itself', () => {
+    for (const v of HISTORY_VERSIONS) {
+      expect(referenceLine(versionView(v, AUTO), en), v).toBe('');
+      expect(referenceLine(versionView('2.9', v), en), v).toBe('');
+    }
+  });
+
+  it('the badge text names v2.9', () => {
+    expect(format(en.reference, { latest: LATEST })).toBe('Reference: HL7 v2.9');
+    expect(format(ar.reference, { latest: LATEST })).toBe('المرجع: HL7 v2.9');
+  });
+});
+
+describe('typeMarkVersion (the version mark beside a data type)', () => {
+  const doc = (segment: string, field: number, version = '2.5.1') => getFieldDoc(segment, field, version)!;
+
+  it('gives the version of the field facts for a field', () => {
+    expect(typeMarkVersion(doc('PID', 5))).toBe(doc('PID', 5).factsVersion);
+    expect(typeMarkVersion(doc('EVN', 2, '2.9'))).toBe('2.9');
+    // A doc without a version has the v2.9 facts.
+    expect(typeMarkVersion(getFieldDoc('PV1', 3)!)).toBe('2.9');
+    for (const { segment, field } of allFields) {
+      const d = getFieldDoc(segment, field, '2.9')!;
+      const expected = d.dataType === '' || OLDER_TYPES.includes(d.dataType) || d.opt === 'W' ? '' : '2.9';
+      expect(typeMarkVersion(d), d.id).toBe(expected);
+    }
+  });
+
+  it.runIf(!HAS_FIELD_HISTORY)('is v2.9 for every field of an older version without the field history', () => {
+    expect(typeMarkVersion(doc('PID', 8, '2.3'))).toBe('2.9');
+    expect(typeMarkVersion(doc('EVN', 2, '2.5.1'))).toBe('2.9');
+  });
+
+  it('no mark for a field without a data type, a withdrawn field, or a data type that v2.9 no longer has', () => {
+    expect(typeMarkVersion({ ...doc('PID', 8, '2.9'), dataType: '' })).toBe('');
+    // The field list keeps the data type of an older version for a withdrawn field.
+    expect(typeMarkVersion({ ...doc('PID', 8, '2.9'), opt: 'W' })).toBe('');
+    for (const [segment, field, type] of [['ORC', 7, 'TQ'], ['OBR', 15, 'SPS'], ['OBR', 27, 'TQ'], ['DG1', 7, 'CE']] as const) {
+      const d = doc(segment, field, '2.9');
+      expect(d.dataType, d.id).toBe(type);
+      expect(typeMarkVersion(d), d.id).toBe('');
+    }
+  });
+
+  it('gives v2.9 for a component or sub-component found through v2.9 data types', () => {
+    // PV1-3.1 is PL.1 Point of Care, data type HD.
+    expect(typeMarkVersion(doc('PV1', 3), 1)).toBe('2.9');
+    // PID-3.4.1 is HD.1 inside CX.4.
+    expect(typeMarkVersion(doc('PID', 3), 4, 1)).toBe('2.9');
+    expect(typeMarkVersion(doc('PID', 5, '2.3'), 1)).toBe('2.9');
+  });
+
+  it('no mark for the parts of a data type that v2.9 no longer has, or for a part without a data type', () => {
+    // ORC-7 is TQ: TQ.4 is TS, and TS.1 is DTM.
+    expect(typeMarkVersion(doc('ORC', 7), 4)).toBe('');
+    expect(typeMarkVersion(doc('ORC', 7), 4, 1)).toBe('');
+    // TQ.1 is CQ, a data type of v2.9, but its place in TQ is not.
+    expect(typeMarkVersion(doc('ORC', 7), 1, 1)).toBe('');
+    // OBR-15 is SPS, DG1-7 is CE.
+    expect(typeMarkVersion(doc('OBR', 15), 1)).toBe('');
+    expect(typeMarkVersion(doc('OBR', 15), 1, 1)).toBe('');
+    expect(typeMarkVersion(doc('DG1', 7), 1)).toBe('');
+    // MSH-12 is VID: the tool has no part names for it.
+    expect(typeMarkVersion(doc('MSH', 12), 1)).toBe('');
+    // A part past the end of the data type.
+    expect(typeMarkVersion(doc('PV1', 3), 99)).toBe('');
+    // A primitive data type has no parts.
+    expect(typeMarkVersion(doc('EVN', 2), 1)).toBe('');
+  });
+
+  it('lists only data types whose parts the tool has, and no v2.9 data type uses them for a part', () => {
+    for (const type of OLDER_TYPES) expect(getDataTypeDoc(type)?.components.length, type).toBeGreaterThan(0);
+    for (const { segment, field } of allFields) {
+      const type = getFieldDoc(segment, field, '2.9')!.dataType;
+      if (OLDER_TYPES.includes(type)) continue;
+      for (const c of getDataTypeDoc(type)?.components ?? []) expect(OLDER_TYPES, `${type} ${c.id}`).not.toContain(c.dataType);
+    }
   });
 });
 

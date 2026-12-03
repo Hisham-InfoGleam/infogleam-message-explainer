@@ -6,9 +6,10 @@
   import { maskKey } from '../lib/rows';
   import { partInfo, type Selection } from '../lib/selection';
   import { fieldName, repeatText, splitTemplate } from '../lib/text';
-  import { laterValues, type VersionView } from '../lib/versions';
+  import { laterValues, typeMarkVersion, type VersionView } from '../lib/versions';
   import FieldPanel from './FieldPanel.svelte';
   import Icon from './Icon.svelte';
+  import TypeMark from './TypeMark.svelte';
 
   interface Props {
     message: ParsedMessage;
@@ -40,6 +41,8 @@
   const laterTypes = $derived(doc && !isPart ? laterValues(doc, 'dataType') : []);
   const typeCode = $derived(isPart ? (partDoc?.dataType ?? '') : (doc?.dataType ?? ''));
   const typeMeaning = $derived(Object.hasOwn(t.typeGloss, typeCode) ? t.typeGloss[typeCode as keyof Messages['typeGloss']] : '');
+  // The HL7 version of that data type, for the small mark beside it ('' for no mark).
+  const markVersion = $derived(doc && typeCode ? typeMarkVersion(doc, info?.sel.comp, info?.sel.sub) : '');
   const repeat = $derived(doc && !isPart ? repeatText(doc.max, t) : '');
   // The field has components in this message, or a component is selected.
   const hasParts = $derived(
@@ -118,6 +121,7 @@
         <span>
           {t.dataType}:
           <bdi dir="ltr">{typeCode}</bdi>{#if typeMeaning}&nbsp;({typeMeaning}){/if}
+          {#if markVersion}<TypeMark version={markVersion} {t} />{/if}
           {#each laterTypes as c (c.from)}
             <span class="xp-dot" aria-hidden="true">·</span>
             {@render later(t.typeFrom, 'type', c.value, c.from)}
@@ -163,9 +167,6 @@
   {/if}
 
   {#if isPart}
-    {#if partDoc}
-      <p class="hint xp-note">{t.componentNamesNote}</p>
-    {/if}
     {#if info.fieldDoc}
       <h3 class="xp-about">
         {t.aboutField} <bdi dir="ltr">{info.fieldLabel}</bdi>

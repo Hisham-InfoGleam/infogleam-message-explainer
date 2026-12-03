@@ -86,18 +86,26 @@ The core tests check:
 The web tests check the code in `apps/web/src/lib` and the texts in
 `apps/web/src/i18n`. `checks.test.ts` checks the message check sentences
 in English and Arabic, the folding rule, the marks and the copied list.
-`samples.test.ts` checks the sample list: every sample in one of the two
-groups, the order by version, the sample names, and the rule for when the
-page asks before a sample replaces the text in the box (`isOwnText()`).
+`samples.test.ts` checks the sample list: every sample in one of the
+groups, lessons first, the order (lessons by number, the other groups by
+version), the sample names, and the rule for when the page asks before a
+sample replaces the text in the box (`isOwnText()`).
 `segment-ends.test.ts` checks how the page finds segment ends written as
 the text `\r` or `\n`, and how it changes them into real ones.
+`versions.test.ts` checks the version choice, the line under the message
+view (`referenceLine()`) and the **v2.9** mark beside a data type
+(`typeMarkVersion()`). `links.test.ts` renders the links box with the
+server side of Svelte (the Svelte plugin in `vitest.config.ts`): no box
+without links, and the right attributes with links.
 `npm run check` also type checks these tests.
 
 **Build check** (part of `npm run build`). After `vite build`,
 `apps/web/scripts/check-build.mjs` checks that `dist/index.html` has the
-Content Security Policy from `vite.config.ts`, and that no built file
-holds network code (`fetch(`, `XMLHttpRequest`, `WebSocket`, `sendBeacon`
-or `EventSource`). The build fails if a check fails.
+Content Security Policy from `vite.config.ts`, that no built file holds
+network code (`fetch(`, `XMLHttpRequest`, `WebSocket`, `sendBeacon` or
+`EventSource`), and that no built file holds the made-up links of the
+links box preview (`#lesson`, `#course`, `#services`). The build fails if
+a check fails.
 
 **Browser tests** (`npm run test:e2e`). This command builds the page,
 starts `vite preview` on port 4175 and tests the built page in a real
@@ -148,15 +156,26 @@ test fails if a new file in `samples/` has no test case.
 The page lists the samples in `apps/web/src/lib/samples.ts`. A new sample
 also needs:
 
-- a place in one of the two groups of `SAMPLE_GROUPS` (patient admission
-  and registration, or lab orders and results), in version order;
+- a place in one of the groups of `SAMPLE_GROUPS`: lessons (by lesson
+  number), patient admission and registration, or lab orders and results
+  (the last two in version order);
 - a name in `en.json` and `ar.json`: plain words first, then the type and
-  the version, for example `Patient admit (ADT^A01, v2.3)`.
+  the version, for example `Patient admit (ADT^A01, v2.3)`. A lesson
+  sample is named after its lesson, without the version, for example
+  `Lesson 1: patient admission (ADT^A01)`, and its file name starts with
+  `lessonN-`.
 
 `apps/web/test/samples.test.ts` checks both.
 
+A lesson sample holds the message of its lesson word for word, so its
+names can look like real names. They are still made up. In
+`packages/core/test/sample-rules.test.ts`, `LESSON_WORDS` lists each such
+word for the file, so no other word can slip in. The other made-up data
+rules (phone numbers, emails, ID numbers) still apply to it.
+
 | File | HL7 version | What it shows |
 | --- | --- | --- |
+| `lesson1-adt-a01.hl7` | 2.5.1 | Lesson 1: a short patient admission (`ADT^A01`) with `MSH`, `EVN`, `PID` and `PV1`. No problems in the message checks. |
 | `v22-adt-a01.hl7` | 2.2 | An older version. The page shows a note. |
 | `v23-adt-a01.hl7` | 2.3 | `MSH-9` with two components, `EVN-1`, `PID-2`, `PID-13`. `EVN-7` (added in v2.4) is filled on purpose, to show the version warning. |
 | `v24-orm-o01.hl7` | 2.4 | An order with the priority in `ORC-7` and `OBR-27`. |
@@ -192,8 +211,19 @@ this edition (no fields). The code works with and without fields in it:
   `hl7-fields.json`.
 - `getFieldDoc(segment, field, version)` then gives the v2.9 name, data type
   and repeat rule, with `factsVersion: "2.9"`. Whether the field exists in
-  the version comes from the explanation (`since`). The page shows a note
-  near the version bar when it shows the v2.9 facts for another version.
+  the version comes from the explanation (`since`). The page always shows
+  the label "Reference: HL7 v2.9" in the message information. When it
+  shows the v2.9 facts for an older version, it also shows one line under
+  the message view (`referenceLine()` in `apps/web/src/lib/versions.ts`).
+  With fields in the file, the names follow the version itself, so there
+  is no line.
+- The panel shows a small mark such as "v2.9" beside a data type
+  (`typeMarkVersion()`): the version of the field facts for a field, and
+  v2.9 (the data type list) for a component. There is no mark when the
+  tool cannot name the version: for the data types that v2.9 no longer has
+  (`CE`, `TS`, `TQ` and `SPS`, listed in `OLDER_TYPES`) and their parts,
+  and for a field that the tool knows is withdrawn (the field list keeps
+  the data type of an older version for it).
 - The field checks (F and D) run only for a version with field facts. For
   v2.9 without the file, the checks that need to know whether a field is
   withdrawn, not used or kept for backward compatibility (F3, F4, F5) do not
@@ -207,7 +237,34 @@ The whole dictionary is bundled into the page (about 160 kB of
 gzip-compressed JavaScript in total). If the page grows past about 250 kB
 gzip, load the explanation files per segment with `import()`. The Arabic
 font adds two font files (about 100 kB together) that the browser loads only
-when it shows Arabic text.
+when it shows Arabic text. The language button on the English page is the
+one Arabic word there, so it uses the system font (`button.lang-btn` in
+`app.css`). This way the English page loads no font file. A browser test in
+`e2e/app.spec.ts` checks this.
+
+## The links box
+
+The page can show a small box "Learn with InfoGleam" with links to a free
+lesson, the full course and the InfoGleam integration services. The
+addresses are in `LEARN_LINKS` in `apps/web/src/lib/site.ts`. They are
+empty for now, so the page shows no box. When some are set, the box shows
+only those. Each link opens a new tab (`rel="noopener noreferrer"`), like
+the link to the InfoGleam website. On wide screens the box is at the end of
+the explanation column. On narrow screens, and before a message is
+explained, it is at the end of the page, above the footer.
+
+To see the box before the pages exist, start the dev server with the
+preview switch. It fills the links with made-up addresses on the page
+itself (`#lesson`, `#course` and `#services`):
+
+```sh
+VITE_PREVIEW_LINKS=1 npm run dev -w apps/web
+```
+
+In Windows PowerShell: `$env:VITE_PREVIEW_LINKS = '1'; npm run dev -w apps/web`.
+
+The switch works only on the dev server. The build check fails if a built
+file holds one of these made-up addresses.
 
 ## Content Security Policy
 

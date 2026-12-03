@@ -4,7 +4,7 @@
   import { HISTORY_VERSIONS, type ParsedMessage } from '@infogleam/message-explainer-core';
   import { format, type Lang, type Messages } from '../i18n';
   import { messageTypeText } from '../lib/text';
-  import { AUTO, showsLatestFacts, type VersionView } from '../lib/versions';
+  import { AUTO, LATEST, type VersionView } from '../lib/versions';
 
   interface Props {
     message: ParsedMessage;
@@ -45,13 +45,11 @@
       {/each}
     </select>
   </p>
+  <!-- The version of the names, data types and rules (see referenceLine in lib/versions.ts). -->
+  <p class="ref"><span class="tag ref-tag">{format(t.reference, { latest: LATEST })}</span></p>
   {#if ver.support === 'older'}
     <p class="info-note">{t.olderNote}</p>
   {:else if ver.support === 'unknown'}
     <p class="info-note">{ver.message ? t.unknownNote : t.noVersion}</p>
-  {/if}
-  {#if showsLatestFacts(ver)}
-    <!-- The tool has no field facts for this version: the page shows the v2.9 ones. -->
-    <p class="info-note facts-note" role="note">{format(t.factsNote, { version: ver.factsVersion })}</p>
   {/if}
 </div>

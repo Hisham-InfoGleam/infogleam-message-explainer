@@ -236,8 +236,12 @@ a.site-link .icon {
   transform: scaleX(-1);
 }
 
+/* The button names the other language. On the English page it says
+   "العربية" in the system font, so the English page does not download the
+   Arabic font only for this one word. */
 button.lang-btn {
   flex: none;
+  font-family: var(--font-sans);
 }
 
 /* Legal note (shown in full above the input) */
@@ -574,6 +578,11 @@ button.with-icon {
   padding: 2px 8px;
 }
 
+/* "Reference: HL7 v2.9": a calm label, like the other small labels. */
+.ref-tag {
+  margin-inline-start: 0;
+}
+
 .summary {
   overflow-wrap: anywhere;
 }
@@ -622,6 +631,21 @@ button.with-icon {
 .tag-current {
   border-color: var(--fg);
   color: var(--fg);
+}
+
+/* "v2.9" beside a data type: the version of that data type. */
+.type-mark {
+  display: inline-block;
+  margin-inline-start: 6px;
+  padding: 0 4px;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  font-weight: normal;
+  line-height: 1.4;
+  white-space: nowrap;
+  color: var(--muted);
 }
 
 /* Message checks: the summary line, the list and the marks. A level is
@@ -1003,6 +1027,12 @@ a.chk-go:hover {
   margin-block: 4px 12px;
 }
 
+/* One calm line under the message view: the names below follow v2.9. */
+.ref-line {
+  font-size: 0.875rem;
+  margin-block: 6px 0;
+}
+
 .sc-0 { color: var(--seg-0); }
 .sc-1 { color: var(--seg-1); }
 .sc-2 { color: var(--seg-2); }
@@ -1231,11 +1261,6 @@ tr:focus-within .copy-path,
   .copy-path {
     opacity: 1;
   }
-}
-
-.names-note {
-  margin-top: 20px;
-  font-size: 0.9rem;
 }
 
 /* Field explanation (inside the explanation panel) */
@@ -1501,6 +1526,41 @@ table.codes tr.current td {
 .xp-empty {
   color: var(--muted);
   margin: 0;
+}
+
+/* Links to InfoGleam lessons, the course and services: small and calm.
+   In the explanation column on wide screens, at the end of the page on
+   narrow ones. Shown only when a link is set (see lib/site.ts). */
+
+.learn {
+  margin-block-start: 24px;
+  padding-block-start: 10px;
+  border-block-start: 1px solid var(--border);
+  font-size: 0.9rem;
+}
+
+.learn-title {
+  margin: 0 0 4px;
+  font-size: 0.9rem;
+  color: var(--muted);
+}
+
+.learn ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.learn a .icon {
+  margin-inline-start: 4px;
+  vertical-align: -2px;
+}
+
+[dir='rtl'] .learn a .icon {
+  transform: scaleX(-1);
 }
 
 /* Legal pages and footer */

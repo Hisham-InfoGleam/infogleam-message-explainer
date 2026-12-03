@@ -5,6 +5,8 @@
 // 1. index.html has the Content Security Policy meta tag from vite.config.ts.
 // 2. No built script can send data: no fetch, XMLHttpRequest, WebSocket,
 //    sendBeacon or EventSource.
+// 3. The made-up links that the dev server can show in the links box
+//    (VITE_PREVIEW_LINKS=1, see src/lib/site.ts) are not in the build.
 // The build fails when a check fails.
 
 import { readdirSync, readFileSync } from 'node:fs';
@@ -23,6 +25,7 @@ if (!list) {
 const CSP = [...list[1].matchAll(/"([^"]*)"/g)].map((m) => m[1]).join('; ');
 
 const NETWORK = [/\bfetch\s*\(/, /\bXMLHttpRequest\b/, /\bWebSocket\b/, /\bsendBeacon\b/, /\bEventSource\b/];
+const PREVIEW_LINKS = ['#lesson', '#course', '#services'];
 
 const problems = [];
 
@@ -59,6 +62,9 @@ for (const file of scripts) {
   for (const pattern of NETWORK) {
     if (pattern.test(text)) problems.push(`${file.slice(dist.length)} contains ${pattern.source}`);
   }
+  for (const link of PREVIEW_LINKS) {
+    if (text.includes(link)) problems.push(`${file.slice(dist.length)} contains the preview link ${link}`);
+  }
 }
 
 if (problems.length > 0) {
@@ -66,4 +72,4 @@ if (problems.length > 0) {
   for (const p of problems) console.error(`- ${p}`);
   process.exit(1);
 }
-console.log(`Build check passed: policy in index.html, no network code in ${scripts.length} files.`);
+console.log(`Build check passed: policy in index.html, no network code and no preview links in ${scripts.length} files.`);

@@ -37,15 +37,40 @@ describe('SAMPLES', () => {
       const msh9 = m.segments[0]!.fields.find((f) => f.position === 9)!.repetitions[0]!.components;
       const type = `${msh9[0]!.value}^${msh9[1]!.value}`;
       const version = messageVersion(m)!;
+      const lesson = lessonNumber(id);
+      if (lesson !== undefined) {
+        // A lesson sample: "Lesson 1: patient admission (ADT^A01)". The label
+        // names the lesson, so it has no version: the page shows the version.
+        expect(messagesFor('en').samples[id]).toMatch(new RegExp(`^Lesson ${lesson}: [a-z][^()]+ \\(${escape(type)}\\)$`));
+        expect(messagesFor('ar').samples[id]).toMatch(new RegExp(`^الدرس ${lesson}: [\\u0600-\\u06FF][^()]+ \\(${escape(type)}\\)$`));
+        return;
+      }
       // English: "Patient admit (ADT^A01, v2.3)". Arabic uses the Arabic comma.
       expect(messagesFor('en').samples[id]).toMatch(new RegExp(`^[A-Z][^()]+ \\(${escape(type)}, v${escape(version)}\\)$`));
       expect(messagesFor('ar').samples[id]).toMatch(new RegExp(`^[\\u0600-\\u06FF][^()]+ \\(${escape(type)}، v${escape(version)}\\)$`));
     });
   }
+
+  it('has the lesson 1 sample with its exact labels', () => {
+    expect(messagesFor('en').samples['lesson1-adt-a01']).toBe('Lesson 1: patient admission (ADT^A01)');
+    expect(messagesFor('ar').samples['lesson1-adt-a01']).toBe('الدرس 1: إدخال مريض (ADT^A01)');
+    expect(SAMPLES['lesson1-adt-a01'].split('\r').filter((line) => line !== '').map((line) => line.slice(0, 3))).toEqual([
+      'MSH',
+      'EVN',
+      'PID',
+      'PV1',
+    ]);
+  });
 });
 
 function escape(text: string): string {
   return text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+}
+
+/** The number of a lesson sample, for example 1 for "lesson1-adt-a01". Undefined for the other samples. */
+function lessonNumber(id: string): number | undefined {
+  const m = /^lesson(\d+)-/.exec(id);
+  return m ? Number(m[1]) : undefined;
 }
 
 describe('SAMPLE_GROUPS (the sample list on the page)', () => {
@@ -55,19 +80,29 @@ describe('SAMPLE_GROUPS (the sample list on the page)', () => {
     expect(new Set(listed).size).toBe(listed.length);
   });
 
-  it('sorts the samples by HL7 version inside each group', () => {
+  it('sorts the lessons by number, and the other samples by HL7 version inside each group', () => {
     for (const group of SAMPLE_GROUPS) {
+      if (group.id === 'lessons') {
+        const numbers = group.ids.map((id) => lessonNumber(id)!);
+        expect([...numbers].sort((a, b) => a - b)).toEqual(numbers);
+        continue;
+      }
       const versions = group.ids.map((id) => messageVersion(parseMessage(SAMPLES[id]))!);
       expect([...versions].sort(compareVersions), group.id).toEqual(versions);
     }
   });
 
-  it('puts admissions and registrations in one group, and lab orders and results in the other', () => {
+  it('puts the lessons first, then admissions and registrations, then lab orders and results', () => {
+    expect(SAMPLE_GROUPS.map((g) => g.id)).toEqual(['lessons', 'admission', 'lab']);
     // The message code: the first part of MSH-9, such as ADT or ORU.
     const code = (id: SampleId): string =>
       parseMessage(SAMPLES[id]).segments[0]!.fields.find((f) => f.position === 9)!.repetitions[0]!.components[0]!.value;
+    const lessons = SAMPLE_GROUPS.find((g) => g.id === 'lessons')!;
     const admission = SAMPLE_GROUPS.find((g) => g.id === 'admission')!;
     const lab = SAMPLE_GROUPS.find((g) => g.id === 'lab')!;
+    // Every lesson sample is in the lessons group, and only those.
+    expect([...lessons.ids].sort()).toEqual(SAMPLE_IDS.filter((id) => lessonNumber(id) !== undefined).sort());
+    expect(lessons.ids[0]).toBe('lesson1-adt-a01');
     for (const id of admission.ids) expect(code(id), id).toBe('ADT');
     for (const id of lab.ids) expect(['ORM', 'ORU'], id).toContain(code(id));
   });

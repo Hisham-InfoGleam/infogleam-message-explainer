@@ -4,7 +4,8 @@
   import { fieldVersionWarning, type FieldDoc } from '@infogleam/message-explainer-core';
   import { dirFor, format, type Lang, type Messages } from '../i18n';
   import { pick, repeatText, typeInfo } from '../lib/text';
-  import { codeNotes, codeRemoved, codeUntilTag, fieldStates, stateIndex, type VersionView } from '../lib/versions';
+  import { codeNotes, codeRemoved, codeUntilTag, fieldStates, stateIndex, typeMarkVersion, type VersionView } from '../lib/versions';
+  import TypeMark from './TypeMark.svelte';
 
   interface Props {
     doc: FieldDoc;
@@ -22,6 +23,8 @@
   let { doc, lang, t, ver, codes, id, showType = true }: Props = $props();
 
   const info = $derived(typeInfo(doc, t));
+  // The HL7 version of the data type, for the small mark beside it ('' for no mark).
+  const markVersion = $derived(typeMarkVersion(doc));
   const addedLater = $derived(fieldVersionWarning(doc, ver.warn) === 'added-later');
   const showSince = $derived((doc.values ?? []).some((v) => v.since));
   // Notes about codes in the message that are not in the version in use.
@@ -71,7 +74,7 @@
       <span>{t.hl7Name}: <bdi lang="en">{doc.name}</bdi></span>
     {/if}
     {#if info && showType}
-      <span>{t.dataType}: <bdi dir="ltr">{info}</bdi></span>
+      <span>{t.dataType}: <bdi dir="ltr">{info}</bdi>{#if markVersion}<TypeMark version={markVersion} {t} />{/if}</span>
     {/if}
     {#if showType && doc.opt}
       <span class="tag" class:tag-warn={doc.opt === 'W'} title={format(t.optTitle, { version: ver.effective })}>

@@ -176,14 +176,19 @@ describe('typeGloss (the short meaning of a data type)', () => {
     for (const t of WITHOUT_GLOSS) expect(dataTypeKind(t), t).toBeDefined();
   });
 
-  it('has the texts of the note and the check hints in both languages', () => {
+  it('has the texts of the reference version and the check hints in both languages', () => {
     for (const t of [en, ar]) {
-      for (const text of [t.factsNote, t.namesNote, t.namesPick]) expect(text.trim()).not.toBe('');
+      for (const text of [t.reference, t.referenceAuto, t.referenceChosen, t.typeMark]) expect(text.trim()).not.toBe('');
       for (const key of ['fieldsSkipped', 'statusSkipped', 'summaryNoFields', 'summaryNoneNoFields', 'pickAny', 'pickOne'] as const) {
         expect(t.checks[key].trim(), key).not.toBe('');
       }
     }
-    expect(placeholders(en.factsNote)).toEqual(['version']);
+    for (const t of [en, ar]) {
+      expect(placeholders(t.reference)).toEqual(['latest']);
+      expect(placeholders(t.referenceAuto)).toEqual(['latest', 'version']);
+      expect(placeholders(t.referenceChosen)).toEqual(['latest', 'version']);
+      expect(placeholders(t.typeMark)).toEqual(['version']);
+    }
     expect(placeholders(ar.checks.fieldsSkipped)).toEqual(['latest']);
     expect(placeholders(ar.checks.summaryNoFields)).toEqual(['counts', 'latest', 'version']);
   });
@@ -194,7 +199,7 @@ describe('the first screen', () => {
     for (const t of [en, ar]) {
       const texts = [
         t.intro, t.placeholder, t.dropHint, t.shortcutHint, t.samplePrompt, t.samplePlaceholder,
-        t.sampleGroups.admission, t.sampleGroups.lab, t.sampleReplace, t.sampleReplaceYes, t.sampleReplaceNo,
+        t.sampleGroups.lessons, t.sampleGroups.admission, t.sampleGroups.lab, t.sampleReplace, t.sampleReplaceYes, t.sampleReplaceNo,
       ];
       for (const text of texts) expect(text.trim()).not.toBe('');
     }
@@ -202,6 +207,13 @@ describe('the first screen', () => {
     expect(en.samplePlaceholder).toBe('Choose a sample…');
     expect(en.sampleReplace).toBe('This replaces the message in the box.');
     expect(en.placeholder).toBe('Paste an HL7 v2 message here');
+  });
+
+  it('has no texts of the old notes about the v2.9 names', () => {
+    // The reference badge, the line under the message view and the marks replace them.
+    for (const t of [en, ar]) {
+      for (const key of ['factsNote', 'namesNote', 'namesPick', 'componentNamesNote']) expect(Object.hasOwn(t, key), key).toBe(false);
+    }
   });
 
   it('has no texts of the old sample buttons', () => {
@@ -251,6 +263,23 @@ describe('the header links to the InfoGleam website', () => {
       expect(t.siteLogo).toContain('InfoGleam');
       expect(t.siteLink).toContain('InfoGleam');
     }
+  });
+});
+
+describe('the box with links to lessons, the course and services', () => {
+  it('has its texts in both languages', () => {
+    expect([en.learnTitle, en.learnLesson, en.learnCourse, en.learnServices]).toEqual([
+      'Learn with InfoGleam',
+      'Free lesson: HL7 v2 basics',
+      'The full course',
+      'InfoGleam integration services',
+    ]);
+    expect([ar.learnTitle, ar.learnLesson, ar.learnCourse, ar.learnServices]).toEqual([
+      'تعلّم مع InfoGleam',
+      'درس مجاني: أساسيات HL7 v2',
+      'الدورة الكاملة',
+      'خدمات التكامل من InfoGleam',
+    ]);
   });
 });
 

@@ -2,6 +2,44 @@
 
 All notable changes to this project are listed here.
 
+## Unreleased
+
+- The page now says in three places that its field names, data types and
+  repeat rules follow HL7 v2.9:
+  - A small "Reference: HL7 v2.9" label in the message information bar,
+    next to "Explain as version".
+  - One line under the message view when the message is explained as an
+    older version. With Auto it says, for example, "This message says
+    v2.5.1. Names, data types and repeat rules below follow HL7 v2.9. In
+    older versions some of them differ." When you pick a version, it
+    starts with "You chose v2.4." There is no line for v2.9, for a newer
+    version or for an unknown version.
+  - A small "v2.9" mark beside the data type of a field or a component, in
+    the field list and in the explanation panel. Screen readers read it as
+    "Data type in HL7 v2.9". There is no mark for the data types CE, TS,
+    TQ and SPS, which v2.9 no longer has (for example `ORC-7`), and none
+    for their components.
+- These replace three older notes: the note in the message information
+  bar, the note after the field list and the note under component names
+  in the explanation panel.
+- New sample "Lesson 1: patient admission (ADT^A01)": a short v2.5.1
+  admission with `MSH`, `EVN`, `PID` and `PV1`. It is the first sample, in
+  a new group "Lessons" at the top of the list. The message checks find no
+  problems in it.
+- A "Learn with InfoGleam" box with links to a free lesson, the course and
+  InfoGleam services is built, but it does not show yet. The links are
+  still empty, and the box shows only the links that are set. How to see
+  it while you work on the page: [docs/development.md](docs/development.md).
+  The build check fails if the preview links get into the build.
+- The English page downloads less: it no longer downloads the Arabic font
+  (about 49 kB, about a fifth of what the page downloads). The language
+  button, the only Arabic word on the English page, now uses the system
+  font. The Arabic page still uses Noto Sans Arabic.
+- Tests for the new label, line and mark, the lesson sample, the links box
+  and the font, in English and Arabic, on wide screens and phones. The web
+  unit tests now use the Svelte plugin, so a test can render a small
+  component.
+
 ## 0.9.3 - 2026-11-23
 
 - Explanation panel: the fixed example at the end of a field explanation

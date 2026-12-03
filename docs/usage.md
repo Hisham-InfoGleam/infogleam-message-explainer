@@ -40,6 +40,8 @@ The bar above the message shows:
   - **unknown version**: any other value, or an empty `MSH-12`.
 - **Explain as version**: the HL7 version the tool uses to explain the
   message (see below).
+- **Reference: HL7 v2.9**: a small label, always shown. The field names,
+  data types and repeat rules on the page follow HL7 v2.9.
 
 ### Explain as version
 
@@ -64,9 +66,18 @@ The chosen version decides:
 - the message checks (see below).
 
 Field names, data types and repeat rules are shown as in HL7 v2.9, for
-every version. When the version in use is not 2.9, a short note under the
-version label says so. Older versions can differ. Many fields have a
-**Version note** that says how. The explanations, tips and version notes
+every version. The label **Reference: HL7 v2.9** says so. When the version
+in use is older than 2.9, one line right under the message view says it
+too:
+
+- With Auto: "This message says v2.5.1. Names, data types and repeat rules
+  below follow HL7 v2.9. In older versions some of them differ."
+- With a version you picked: "You chose v2.4. Names, data types and repeat
+  rules below follow HL7 v2.9. In older versions some of them differ."
+
+There is no line for v2.9, and none when Auto uses v2.9 (an empty, unknown
+or newer `MSH-12`, or one older than 2.3). Many fields have a **Version
+note** that says how they differ. The explanations, tips and version notes
 are the same for all versions.
 
 ### Message checks
@@ -193,7 +204,8 @@ field.
 The explanation of a field can show:
 
 - What the field means, in short and in more detail
-- The data type and whether the field repeats, for example `CWE · repeats`
+- The data type and whether the field repeats, for example `CWE · repeats`,
+  with a small **v2.9** mark (see below)
 - **Added in v2.x**, when the field does not exist in older versions
 - A warning when the field is newer than the chosen version (with Auto, the
   version in `MSH-12`)
@@ -207,16 +219,23 @@ Field names, data types and rules are shown as in HL7 v2.9 (see
 **Explain as version**). On the Arabic page the field name stays in Arabic;
 the English HL7 v2.9 name is shown as "HL7 name".
 
+The small **v2.9** mark beside a data type, in the panel of a field or a
+component, says that it is the data type in HL7 v2.9. Screen readers read
+it as "Data type in HL7 v2.9". There is no mark when the tool cannot say
+which version a data type comes from: for the data types that v2.9 no
+longer has (`CE`, `TS`, `TQ` and `SPS`), for example `ORC-7` (`TQ`), and
+for their components.
+
 ### Component names
 
 Components and sub-components have names too, for example `PID-5.1` is
 "Family Name" and `PID-3.4.1` is "Namespace ID". The names come from HL7's
 data type tables and follow HL7 v2.9. Four data types are not in v2.9
 (`CE`, `TS`, `TQ` and `SPS`): their names follow the last version that has
-them. The names are in English only, also on the
-Arabic page. The tool finds them through the field's HL7 v2.9 data type.
-Some data types have no names yet, for example `VID` in `MSH-12` and `MOC`
-in `OBR-23`.
+them, and their components get no **v2.9** mark. The names are in English
+only, also on the Arabic page. The tool finds them through the field's
+HL7 v2.9 data type. Some data types have no names yet, for example `VID`
+in `MSH-12` and `MOC` in `OBR-23`.
 
 ### Segments
 
@@ -279,11 +298,16 @@ The tool shows the number of matches. Press **Esc** to clear the search.
 ## Try a sample
 
 Under the **Explain** button is the line **No message at hand? Try a
-sample:** with a list of samples. The list has two groups: **Patient
-admission and registration** and **Lab orders and results**. In each group
-the oldest HL7 version comes first. Each name says what the message is in
-plain words, then its type and version, for example "Patient admit
-(ADT^A01, v2.3)".
+sample:** with a list of samples. The list has three groups:
+
+- **Lessons**: the samples of the lessons, by lesson number, for example
+  "Lesson 1: patient admission (ADT^A01)". It comes first.
+- **Patient admission and registration**
+- **Lab orders and results**
+
+In the last two groups the oldest HL7 version comes first. Each name says
+what the message is in plain words, then its type and version, for example
+"Patient admit (ADT^A01, v2.3)".
 
 Choose a sample, and the tool puts it in the text box and explains it right
 away.
@@ -308,6 +332,10 @@ again.
 The samples use made-up data only. They cover HL7 versions 2.2 to 2.9. The
 v2.3 sample fills `EVN-7`, a field added in v2.4, on purpose, so you can
 see the version warning.
+
+The lesson 1 sample is a short patient admission (`ADT^A01`) in v2.5.1,
+with `MSH`, `EVN`, `PID` and `PV1`. The message checks find no problems
+in it.
 
 The v2.9 sample (`ADT^A04`, register a patient) has two mistakes on
 purpose, so you can see the field checks at work: the birth date in `PID-7`

@@ -44,7 +44,9 @@ Working now:
 - Explain a message as any HL7 version from 2.3 to 2.9: Auto follows
   `MSH-12`, or pick a version. The warnings and the message checks follow
   that version. Field names, data types and repeat rules are shown as in
-  HL7 v2.9, with a note when another version is used
+  HL7 v2.9: a small "Reference: HL7 v2.9" label says so, a "v2.9" mark
+  sits beside each data type, and one line under the message view says it
+  again when an older version is used
 - Explain 10 common segments (`MSH`, `EVN`, `PID`, `PV1`, `NK1`, `ORC`, `OBR`,
   `OBX`, `AL1`, `DG1`) and their fields, in English and Arabic: field name,
   meaning, version notes, advice from real projects, examples, data type and
@@ -70,9 +72,10 @@ Working now:
   the page
 - Light and dark mode in the InfoGleam colours
 - Made-up sample messages for HL7 v2.2 to v2.9, in a list under the
-  Explain button. Choosing one explains it right away. The tool asks before
-  a sample replaces your own message. The v2.9 sample has two mistakes on
-  purpose, to show the field checks
+  Explain button. The list starts with the lesson samples ("Lesson 1:
+  patient admission"). Choosing one explains it right away. The tool asks
+  before a sample replaces your own message. The v2.9 sample has two
+  mistakes on purpose, to show the field checks
 
 Planned:
 
@@ -81,8 +84,8 @@ Planned:
 - The exact field names and data types of older versions
 
 Field names, data types and repeat rules are shown as in HL7 v2.9, for
-every version. Older versions can differ. Many fields have a version note
-that says how.
+every version, and the page says so. Older versions can differ. Many
+fields have a version note that says how.
 
 ## Privacy
 

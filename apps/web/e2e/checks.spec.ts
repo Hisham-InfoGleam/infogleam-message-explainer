@@ -8,7 +8,7 @@
 
 import { HAS_FIELD_HISTORY, hasFieldFacts } from '@infogleam/message-explainer-core';
 import { expect, test, type Request } from '@playwright/test';
-import { ar, en, explain, loadSample, scrollsSideways, watchErrors } from './helpers';
+import { ar, en, explain, loadSample, sampleText, scrollsSideways, watchErrors } from './helpers';
 
 /** A made-up v2.9 message with a few findings. Every value holds "QZ", so a test can look for it. */
 const MESSAGE = [
@@ -125,11 +125,11 @@ test.describe('message checks', () => {
     await expect(page.locator('.checks-hint')).toHaveText(ar.checks.fieldsSkipped.replace('{latest}', '2.9'));
   });
 
-  test('the v2.9 sample shows its two mistakes, and no note about v2.9 field facts', async ({ page }) => {
+  test('the v2.9 sample shows its two mistakes, and no line about the v2.9 names', async ({ page }) => {
     const errors = watchErrors(page);
     await page.goto('./');
     await loadSample(page, 'v29-adt-a04');
-    await expect(page.locator('.facts-note')).toHaveCount(0);
+    await expect(page.locator('.ref-line')).toHaveCount(0);
     await expect(summary(page)).toHaveText('Checked against HL7 v2.9: 2 differences');
     // Open, because there are differences.
     await expect(summary(page)).toHaveAttribute('aria-expanded', 'true');
@@ -148,7 +148,28 @@ test.describe('message checks', () => {
     await page.locator('.lang-btn').click();
     await expect(summary(page)).toHaveText('نتيجة الفحص حسب HL7 v2.9: المخالفات: 2');
     await expect(itemAt(page, 'PV1-2').locator('.chk-sentence')).toHaveText('مطلوب في معيار HL7 v2.9، لكنه فارغ.');
-    await expect(page.locator('.facts-note')).toHaveCount(0);
+    await expect(page.locator('.ref-line')).toHaveCount(0);
+    expect(errors).toEqual([]);
+  });
+
+  test('the lesson 1 sample: no problems, and the field checks wait for v2.9', async ({ page }) => {
+    test.skip(hasFieldFacts('2.5.1'), 'The field history has the facts of v2.5.1.');
+    const errors = watchErrors(page);
+    await page.goto('./');
+    await loadSample(page, 'lesson1-adt-a01');
+    await expect(summary(page)).toHaveText('No problems found. Field checks are available only for HL7 v2.9.');
+    // Nothing to show, so the list stays folded.
+    await expect(summary(page)).toHaveAttribute('aria-expanded', 'false');
+    // The same message, pasted: the text box changes the segment ends, and the page leaves that note out.
+    await explain(page, sampleText('lesson1-adt-a01').replace(/\r/g, '\n'));
+    await expect(summary(page)).toHaveText('No problems found. Field checks are available only for HL7 v2.9.');
+    // In v2.9 the field checks run: one note, because MSH-2 has no truncation character.
+    await page.locator('#explain-as').selectOption('2.9');
+    await expect(summary(page)).toHaveText('Checked against HL7 v2.9: 1 note');
+    // In Arabic.
+    await page.locator('#explain-as').selectOption('auto');
+    await page.locator('.lang-btn').click();
+    await expect(summary(page)).toHaveText(ar.checks.summaryNoneNoFields.replace('{latest}', '2.9'));
     expect(errors).toEqual([]);
   });
 

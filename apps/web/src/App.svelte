@@ -3,7 +3,6 @@
 <script lang="ts">
   import {
     checkMessage,
-    HAS_FIELD_HISTORY,
     maskMessage,
     messageVersion,
     parseMessage,
@@ -17,6 +16,7 @@
   import ChecksPanel from './components/ChecksPanel.svelte';
   import ExplainPanel from './components/ExplainPanel.svelte';
   import Icon from './components/Icon.svelte';
+  import LinksBox from './components/LinksBox.svelte';
   import MessageInfo from './components/MessageInfo.svelte';
   import MessageView from './components/MessageView.svelte';
   import SegmentBlock from './components/SegmentBlock.svelte';
@@ -27,9 +27,9 @@
   import { isOwnText, isSampleId, SAMPLE_GROUPS, SAMPLES, type SampleId } from './lib/samples';
   import { textSegmentEnd, withRealSegmentEnds } from './lib/segmentEnds';
   import { fieldKeyOf, partInfo, partKey, type Selection } from './lib/selection';
-  import { HL7_NOTICE, SITE_LINK, SITE_URL, SOURCE_URL } from './lib/site';
+  import { HL7_NOTICE, PAGE_LEARN_LINKS, SITE_LINK, SITE_URL, SOURCE_URL } from './lib/site';
   import { splitTemplate } from './lib/text';
-  import { AUTO, versionView } from './lib/versions';
+  import { AUTO, referenceLine, versionView } from './lib/versions';
 
   // Two columns (message and explanation side by side) from this width.
   // Keep in sync with the media queries in app.css.
@@ -589,6 +589,7 @@
                 {selection}
                 onSelect={select}
                 {marks}
+                note={referenceLine(ver, t)}
               />
 
               <nav class="segments" aria-label={t.segment}>
@@ -644,13 +645,6 @@
                   />
                 {/if}
               {/each}
-
-              <!-- Another version changes the names only when the tool has the field history. -->
-              <p class="hint names-note">
-                {format(t.namesNote, { version: ver.factsVersion })}
-                {#if HAS_FIELD_HISTORY}{t.namesPick}{/if}
-                {t.componentNamesNote}
-              </p>
             </div>
 
             <aside
@@ -671,10 +665,15 @@
                 onCopyPath={copyPath}
                 onClose={closePanel}
               />
+              <!-- Wide screens: the links box sits in this column, under the explanation. -->
+              {#if wide}<LinksBox links={PAGE_LEARN_LINKS} {t} />{/if}
             </aside>
           </div>
         </section>
       {/if}
+
+      <!-- Narrow screens, and wide screens without a message: the links box at the end. -->
+      {#if !(wide && parsed)}<LinksBox links={PAGE_LEARN_LINKS} {t} />{/if}
     </main>
   {/if}
 

@@ -3,10 +3,12 @@
 
 import {
   fieldVersionWarning,
+  getComponentDoc,
   getFieldVersion,
   hasFieldFacts,
   HISTORY_VERSIONS,
   LATEST_VERSION,
+  partNamesType,
   versionSupport,
   type CodeValue,
   type FieldDoc,
@@ -59,10 +61,58 @@ export function versionView(message: string | undefined, choice: string): Versio
 /**
  * True when the page shows the v2.9 field names, data types and rules for
  * an older version, because the tool has no field facts for it. The page
- * then shows a note near the version bar.
+ * then shows one line under the message view (see referenceLine).
  */
 export function showsLatestFacts(ver: VersionView): boolean {
   return ver.factsVersion !== ver.effective;
+}
+
+/**
+ * The line under the message view when the page explains the message as a
+ * version older than v2.9, but shows the v2.9 names, data types and repeat
+ * rules. With Auto it names the message version, and otherwise the version
+ * the user chose. Empty for v2.9, for a version the tool does not know, and
+ * when the tool has the field facts of the version (the field history).
+ */
+export function referenceLine(ver: VersionView, t: Messages): string {
+  if (!showsLatestFacts(ver)) return '';
+  const at = HISTORY_VERSIONS.indexOf(ver.effective);
+  if (at === -1 || at >= HISTORY_VERSIONS.indexOf(ver.factsVersion)) return '';
+  return format(ver.chosen ? t.referenceChosen : t.referenceAuto, { version: ver.effective, latest: ver.factsVersion });
+}
+
+/**
+ * Data types that HL7 v2.9 no longer has, but whose parts the tool still
+ * names (see getComponentDoc in the core). The parts come from an older
+ * version, and the tool does not say which one.
+ */
+export const OLDER_TYPES: readonly string[] = ['CE', 'SPS', 'TQ', 'TS'];
+
+/**
+ * The HL7 version of the data type that the panel shows for a field, or
+ * for one of its components or sub-components, for the small mark beside
+ * it, for example "2.9". Empty when the panel shows no mark because the
+ * tool cannot name the version:
+ * - there is no data type
+ * - the tool knows that the field is withdrawn (W): the field list keeps
+ *   the data type of an older version for such a field
+ * - the data type, or a data type on the way to the part, is one that
+ *   v2.9 no longer has (OLDER_TYPES)
+ * A field's data type comes from the field facts (factsVersion). The data
+ * type of a part comes from the v2.9 data type list.
+ */
+export function typeMarkVersion(doc: FieldDoc, comp?: number, sub?: number): string {
+  if (comp === undefined) {
+    const version = doc.factsVersion ?? LATEST;
+    if (!doc.dataType || doc.opt === 'W') return '';
+    return version === LATEST && OLDER_TYPES.includes(doc.dataType) ? '' : version;
+  }
+  const part = getComponentDoc(doc.segment, doc.field, comp, sub, doc.version);
+  if (!part?.dataType) return '';
+  // The data types whose lists give the part its data type.
+  const holders = [partNamesType(doc.segment, doc.field, doc.version)?.dataType ?? ''];
+  if (sub !== undefined) holders.push(getComponentDoc(doc.segment, doc.field, comp, undefined, doc.version)?.dataType ?? '');
+  return holders.some((type) => type === '' || OLDER_TYPES.includes(type)) ? '' : LATEST;
 }
 
 /**
